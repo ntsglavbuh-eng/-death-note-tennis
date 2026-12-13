@@ -1,693 +1,461 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Теннис: L против Лайта Ягами</title>
-  <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #0b0e14; font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #fff; }
-    #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
-    .overlay { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; pointer-events: none; }
-    .hidden { display: none !important; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width= device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 
-    /* Главное меню */
-    #main-menu { background: linear-gradient(180deg, rgba(10,14,22,0.55) 0%, rgba(10,14,22,0.88) 100%); pointer-events: auto; padding: 12px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .coins-badge { background: rgba(255, 215, 0, 0.18); border: 1px solid #ffd700; color: #ffd700; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 14px; }
-    .play-btn { background: linear-gradient(135deg, #e63946, #b51724); color: #fff; border: none; padding: 10px 18px; border-radius: 12px; font-weight: 800; font-size: 15px; box-shadow: 0 4px 15px rgba(230,57,70,0.5); cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; }
-    .play-btn:active { transform: scale(0.96); }
-
-    .menu-scroll { flex: 1; overflow-y: auto; padding-bottom: 30px; display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; }
-    .card { background: rgba(20, 26, 38, 0.85); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px; backdrop-filter: blur(6px); }
-    .card h3 { font-size: 14px; color: #90caf9; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-
-    .nick-row { display: flex; gap: 6px; }
-    .nick-row input { flex: 1; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 14px; outline: none; }
-    .small-btn { background: #2b3a55; color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .small-btn:active { background: #3d5278; }
-
-    .grid-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-    .opt-btn { flex: 1 1 auto; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #ddd; padding: 7px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; }
-    .opt-btn.active { background: #1e88e5; border-color: #64b5f6; color: #fff; }
-
-    .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-    .tab-btn { flex: 1; padding: 7px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); color: #ccc; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .tab-btn.active { background: #d32f2f; color: #fff; border-color: #ff6659; }
-    .shop-list { display: flex; flex-direction: column; gap: 6px; }
-    .shop-item { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.35); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); gap: 8px; }
-    .shop-info { flex: 1; }
-    .shop-title { font-size: 13px; font-weight: bold; color: #fff; }
-    .shop-desc { font-size: 11px; color: #aaa; margin-top: 2px; }
-
-    /* Игровой интерфейс (HUD) */
-    #hud { justify-content: space-between; padding: 10px; }
-    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; pointer-events: auto; }
-    .score-board { background: rgba(12, 16, 24, 0.82); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 6px 12px; display: flex; gap: 14px; align-items: center; }
-    .score-col { text-align: center; }
-    .score-name { font-size: 11px; color: #90caf9; font-weight: bold; }
-    .score-val { font-size: 20px; font-weight: 900; }
-    .hud-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
-
-    .speech-box { align-self: center; background: rgba(0,0,0,0.78); border: 1px solid #ffd700; color: #fff; padding: 8px 14px; border-radius: 16px; font-size: 13px; font-weight: bold; max-width: 85%; text-align: center; margin-top: 8px; transition: opacity 0.25s; }
-
-    .controls-bottom { display: flex; justify-content: space-between; align-items: flex-end; pointer-events: auto; padding-bottom: 8px; }
-    .move-pad { display: flex; gap: 10px; }
-    .ctrl-btn { width: 62px; height: 62px; border-radius: 50%; background: rgba(255,255,255,0.16); border: 2px solid rgba(255,255,255,0.35); color: #fff; font-size: 22px; font-weight: bold; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); touch-action: manipulation; }
-    .ctrl-btn:active { background: rgba(255,255,255,0.4); transform: scale(0.94); }
-
-    .action-pad { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
-    .action-row { display: flex; gap: 8px; }
-    .hit-btn { width: 84px; height: 84px; border-radius: 50%; background: rgba(120, 120, 120, 0.35); border: 2px solid rgba(255,255,255,0.3); color: #ccc; font-size: 14px; font-weight: 900; text-transform: uppercase; display: flex; align-items: center; justify-content: center; text-align: center; }
-    .hit-btn.ready { background: radial-gradient(circle, #ff5252, #b71c1c); border-color: #ffd700; color: #fff; box-shadow: 0 0 18px rgba(255, 82, 82, 0.85); animation: pulse 0.6s infinite alternate; }
-    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
-
-    /* Модальные окна */
-    .modal { position: fixed; inset: 0; z-index: 30; background: rgba(5, 8, 14, 0.88); display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: auto; }
-    .modal-box { background: #161d2b; border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 18px; max-width: 380px; width: 100%; text-align: center; }
-    .modal-box h2 { margin-bottom: 10px; color: #ffd700; font-size: 20px; }
-    .modal-box p { font-size: 13px; color: #dce3f0; line-height: 1.45; margin-bottom: 12px; }
-    .lb-row { display: flex; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 13px; }
-  </style>
-  <script src="https://cloudflare.com"></script>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;margin:0;padding:0;font-family:sans-serif}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0b10;color:#f0f2f8}
+#gameCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
+#mainMenu{position:fixed;inset:0;z-index:20;background:rgba(8,10,18,0.68);overflow-y:auto;padding:12px 12px 40px;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:500px;display:flex;flex-direction:column;gap:10px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;background:rgba(16,20,34,0.92);border:1px solid #35477d;border-radius:12px;padding:10px 14px}
+.coins{background:linear-gradient(135deg,#f5b942,#d98a16);color:#161105;font-weight:900;padding:4px 12px;border-radius:20px;font-size:14px}
+#btnPlay{width:100%;padding:14px;font-size:17px;font-weight:900;border:none;border-radius:12px;background:#2563eb;color:#fff;cursor:pointer}
+#btnPlay:disabled{background:#2c3347;color:#7c859e;cursor:not-allowed}
+.card{background:rgba(15,19,32,0.92);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:11px 13px}
+.ctitle{font-size:12px;font-weight:800;text-transform:uppercase;color:#93b4ff;margin-bottom:7px}
+.nrow{display:flex;gap:6px;margin-bottom:6px}
+#nickInput{flex:1;background:#0b0e18;border:1px solid #354269;color:#fff;padding:9px 11px;border-radius:9px;font-size:15px;outline:none;user-select:text;-webkit-user-select:text}
+.bsm{background:#26314d;color:#fff;border:1px solid #3c4d78;border-radius:9px;padding:8px 11px;font-size:13px;font-weight:700;cursor:pointer}
+.bsave{background:#059669;border:none}
+.nstat{font-size:12px;color:#b4c0de;line-height:1.35}
+.err{color:#ff6b6b;font-weight:700}.ok{color:#4ade80;font-weight:700}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.obtn{background:#182036;border:1px solid #2e3b5e;color:#cfd9f2;padding:7px 3px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+.obtn.active{background:#2563eb;border-color:#60a5fa;color:#fff}
+.obtn span{display:block;font-size:10px;color:#fbbf24;margin-top:2px}
+.arow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bsec{background:#182036;border:1px solid #47639e;color:#fff;padding:11px;border-radius:11px;font-size:14px;font-weight:800;cursor:pointer}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(6,8,15,0.92);display:none;flex-direction:column;align-items:center;padding:14px;overflow-y:auto}
+.modal.open{display:flex}
+.mbox{width:100%;max-width:500px;background:#121726;border:1px solid #2f3d63;border-radius:14px;padding:14px}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sitem{display:flex;justify-content:space-between;align-items:center;background:#182036;border:1px solid #2a3657;border-radius:9px;padding:9px 11px;margin-bottom:7px}
+.lbrow{display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid #222c47;font-size:14px}
+.lbrow.me{background:rgba(37,99,235,0.25);border-radius:7px;font-weight:800;color:#93c5fd}
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
+.htop{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start}
+.sboard{background:rgba(12,16,28,0.88);border:1px solid rgba(255,255,255,0.2);border-radius:11px;padding:7px 12px;display:flex;gap:12px;align-items:center}
+.hbtns{display:flex;gap:6px;pointer-events:auto}
+.hbtn{background:rgba(16,22,38,0.9);border:1px solid #4c6bb0;color:#fff;padding:8px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
+#dlg{position:absolute;top:72px;left:50%;transform:translateX(-50%);background:rgba(10,13,24,0.92);border:1px solid #60a5fa;border-radius:10px;padding:7px 14px;font-size:13px;font-weight:700;text-align:center;max-width:90%;opacity:0;transition:opacity 0.2s}
+#dlg.show{opacity:1}
+.cbot{position:absolute;bottom:16px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.mgrp{display:flex;gap:10px;pointer-events:auto}
+.agrp{display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:auto}
+.cbtn{width:62px;height:62px;border-radius:50%;background:rgba(20,28,48,0.85);border:2px solid #7aa7e8;color:#fff;font-size:22px;font-weight:900;cursor:pointer}
+.hitbtn{width:88px;height:88px;border-radius:50%;background:#2563eb;border:3px solid #93c5fd;color:#fff;font-size:14px;font-weight:900;cursor:pointer}
+.mctrl{padding:9px 13px;border-radius:10px;background:rgba(20,28,48,0.88);border:1px solid #7aa7e8;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+#endScreen{position:fixed;inset:0;z-index:30;background:rgba(8,10,18,0.8);display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px}
+#endScreen.open{display:flex}
+.ecard{width:100%;max-width:420px;background:#0f1423;border:1px solid #3b82f6;border-radius:16px;padding:18px;text-align:center}
+</style>
 </head>
 <body>
+<canvas id="gameCanvas"></canvas>
 
-<canvas id="game-canvas"></canvas>
+<div id="mainMenu">
+  <div class="wrap">
+    <div class="top-bar">
+      <div style="font-weight:900;font-size:16px">DEATH NOTE <span style="color:#6ea8ff">3D TENNIS</span></div>
+      <div class="coins">🪙 <span id="coinDisplay">0</span></div>
+    </div>
 
-<!-- ГЛАВНОЕ МЕНЮ -->
-<div id="main-menu" class="overlay">
-  <div class="top-bar">
-    <div class="coins-badge">🪙 <span id="coins-display">0</span></div>
-    <button class="play-btn" id="btn-start">Выйти на корт 🎾</button>
-  </div>
+    <button id="btnPlay" disabled>Выйти на корт</button>
 
-  <div class="menu-scroll">
     <div class="card">
-      <h3>Никнейм детектива</h3>
-      <div class="nick-row">
-        <input type="text" id="nickname-input" maxlength="24" placeholder="Введите никнейм..." />
-        <button class="small-btn" id="btn-gen-nick">🎲 Авто</button>
+      <div class="ctitle">Никнейм (Без мата и пробелов)</div>
+      <div class="nrow">
+        <input id="nickInput" type="text" maxlength="24" placeholder="Введите ник..." />
+        <button class="bsm" id="btnGenNick">🎲</button>
+        <button class="bsm bsave" id="btnSaveNick">ОК</button>
       </div>
+      <div class="nstat" id="nickStatus">Первый ввод — <b>бесплатно</b>. Пробелы меняются на <b>_</b>.</div>
     </div>
 
     <div class="card">
-      <h3>Играем до скольки очков</h3>
-      <div class="grid-btns" id="target-score-btns">
-        <button class="opt-btn active" data-val="20">20</button>
-        <button class="opt-btn" data-val="50">50</button>
-        <button class="opt-btn" data-val="100">100</button>
-        <button class="opt-btn" data-val="500">500</button>
-        <button class="opt-btn" data-val="1000">1000</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Скорость и сила подачи</h3>
-      <div class="grid-btns" id="speed-btns">
-        <button class="opt-btn active" data-val="1">Обычная</button>
-        <button class="opt-btn" data-val="1.3">Средняя</button>
-        <button class="opt-btn" data-val="1.65">Высокая</button>
-        <button class="opt-btn" data-val="2.05">Сверхвысокая</button>
+      <div class="ctitle">Играть до очков (Награда за победу)</div>
+      <div class="g5" id="scoreOptions">
+        <button class="obtn active" data-score="20" data-reward="40">20<span>+40 🪙</span></button>
+        <button class="obtn" data-score="50" data-reward="50">50<span>+50 🪙</span></button>
+        <button class="obtn" data-score="100" data-reward="60">100<span>+60 🪙</span></button>
+        <button class="obtn" data-score="500" data-reward="100">500<span>+100 🪙</span></button>
+        <button class="obtn" data-score="1000" data-reward="100">1000<span>+100 🪙</span></button>
       </div>
     </div>
 
     <div class="card">
-      <h3>Качество графики и погода</h3>
-      <div class="grid-btns" id="gfx-btns" style="margin-bottom:6px;">
-        <button class="opt-btn" data-val="low">Низкая</button>
-        <button class="opt-btn active" data-val="med">Хорошая</button>
-        <button class="opt-btn" data-val="high">Высокая</button>
-      </div>
-      <div class="grid-btns" id="weather-btns">
-        <button class="opt-btn active" data-val="clear">Ясно</button>
-        <button class="opt-btn" data-val="rain">Дождь</button>
-        <button class="opt-btn" data-val="dynamic">Динамическая</button>
+      <div class="ctitle">Вид камеры в матче</div>
+      <div class="g3" id="cameraOptions">
+        <button class="obtn active" data-cam="first">1-е лицо</button>
+        <button class="obtn" data-cam="third">3-е лицо</button>
+        <button class="obtn" data-cam="second">2-е лицо</button>
       </div>
     </div>
 
     <div class="card">
-      <h3>Магазин Тетради Смерти</h3>
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="l_skins">L</button>
-        <button class="tab-btn" data-tab="light_skins">Лайт Ягами</button>
-        <button class="tab-btn" data-tab="gear">Ракетки/Мячи</button>
-        <button class="tab-btn" data-tab="locations">Локации</button>
+      <div class="ctitle">Скорость и сила подачи</div>
+      <div class="g4" id="speedOptions">
+        <button class="obtn active" data-speed="1">Обычная</button>
+        <button class="obtn" data-speed="1.25">Средняя</button>
+        <button class="obtn" data-speed="1.5">Высокая</button>
+        <button class="obtn" data-speed="1.8">Сверх</button>
       </div>
-      <div class="shop-list" id="shop-container"></div>
     </div>
 
     <div class="card">
-      <h3>Таблица лидеров</h3>
-      <div id="leaderboard-list"></div>
+      <div class="ctitle">Погода и качество графики</div>
+      <div class="g3" id="weatherOptions" style="margin-bottom:6px">
+        <button class="obtn active" data-weather="clear">Ясно</button>
+        <button class="obtn" data-weather="rain">Дождь</button>
+        <button class="obtn" data-weather="night">Ночь</button>
+      </div>
+      <div class="g3" id="gfxOptions">
+        <button class="obtn" data-gfx="low">Низкая</button>
+        <button class="obtn" data-gfx="med">Средняя</button>
+        <button class="obtn active" data-gfx="high">Ультра HD</button>
+      </div>
     </div>
-  </div>
-</div>
 
-<!-- ИГРОВОЙ ИНТЕРФЕЙС -->
-<div id="hud" class="overlay hidden">
-  <div>
-    <div class="hud-top">
-      <div class="score-board">
-        <div class="score-col">
-          <div class="score-name" id="hud-player-name">L</div>
-          <div class="score-val" id="score-l">0</div>
-        </div>
-        <div style="font-size:12px; color:#888;">ДО <span id="hud-target">20</span></div>
-        <div class="score-col">
-          <div class="score-name">ЛАЙТ</div>
-          <div class="score-val" id="score-light">0</div>
-        </div>
-      </div>
-
-      <div class="hud-actions">
-        <button class="small-btn" id="btn-cam">📷 Камера: 3-е</button>
-        <button class="small-btn" id="btn-quit">🚪 В меню</button>
-      </div>
-          </div>
-    <div id="speech-bubble" class="speech-box hidden">Я вычислю тебя, Кира...</div>
-  </div>
-
-  <div class="controls-bottom">
-    <div class="move-pad">
-      <button class="ctrl-btn" id="btn-left">◀</button>
-      <button class="ctrl-btn" id="btn-right">▶</button>
-    </div>
-    <div class="action-pad">
-      <div class="action-row">
-        <button class="small-btn" id="btn-jump">⬆ Прыжок</button>
-        <button class="small-btn" id="btn-lob">🕯 Свеча</button>
-      </div>
-      <button class="hit-btn" id="btn-hit">Ударить</button>
+    <div class="arow">
+      <button class="bsec" id="btnOpenShop">🛒 Магазин</button>
+      <button class="bsec" id="btnOpenLb">🏆 Лидеры</button>
     </div>
   </div>
 </div>
 
-<!-- ТУТОРИАЛ -->
-<div id="tutorial-modal" class="modal hidden">
-  <div class="modal-box">
-    <h2>Правила корта L</h2>
-    <p>
-      1. Двигайтесь стрелками <b>◀ ▶</b> к светящемуся кругу приземления мяча.<br><br>
-      2. Когда мяч окажется в круге, загорится кнопка <b>УДАРИТЬ</b> — жмите её!<br><br>
-      3. Используйте <b>Свечу</b>, чтобы перекинуть Лайта, и <b>Прыжок</b> для высоких мячей.
-    </p>
-    <button class="play-btn" id="btn-close-tut" style="width:100%;">Понятно, начать!</button>
+<div class="modal" id="shopModal">
+  <div class="mbox">
+    <div class="mhead">
+      <h3>🛒 Магазин Тетради Смерти</h3>
+      <button class="bsm" id="btnCloseShop">✕</button>
+    </div>
+    <div class="g4" id="shopTabs" style="margin-bottom:10px">
+      <button class="obtn active" data-tab="l_skins">Скины L</button>
+      <button class="obtn" data-tab="light_skins">Лайт</button>
+      <button class="obtn" data-tab="rackets">Ракетки</button>
+      <button class="obtn" data-tab="locations">Корты</button>
+    </div>
+    <div id="shopList"></div>
   </div>
 </div>
 
-<!-- ФИНАЛ МАТЧА -->
-<div id="end-modal" class="modal hidden">
-  <div class="modal-box">
-    <h2 id="end-title">Победа L!</h2>
-    <p id="end-quote" style="font-size:16px; color:#fff; font-weight:bold;">«Я люблю сладкое»</p>
-    <p id="end-stats"></p>
-    <button class="play-btn" id="btn-back-menu" style="width:100%;">Вернуться в главное меню</button>
+<div class="modal" id="lbModal">
+  <div class="mbox">
+    <div class="mhead">
+      <h3>🏆 Таблица лидеров</h3>
+      <button class="bsm" id="btnCloseLb">✕</button>
+    </div>
+    <div id="lbList"></div>
   </div>
 </div>
 
-<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<div id="hud">
+  <div class="htop">
+    <div class="sboard">
+      <div style="text-align:center"><div style="font-size:11px;color:#9fb0d6" id="hudPlayerName">L</div><div style="font-size:20px;font-weight:900" id="scoreL">0</div></div>
+      <div style="font-weight:800;color:#60a5fa">VS</div>
+      <div style="text-align:center"><div style="font-size:11px;color:#9fb0d6">ЛАЙТ</div><div style="font-size:20px;font-weight:900" id="scoreLight">0</div></div>
+      <div style="font-size:11px;color:#fbbf24">До <span id="hudTarget">20</span></div>
+    </div>
+    <div class="hbtns">
+      <button class="hbtn" id="btnSwitchCam">📷 Камера</button>
+      <button class="hbtn" id="btnToMenu">☰ Меню</button>
+    </div>
+  </div>
+  <div id="dlg"></div>
+  <div class="cbot">    <div class="mgrp">
+      <button class="cbtn" id="btnLeft">◀</button>
+      <button class="cbtn" id="btnRight">▶</button>
+    </div>
+    <div class="agrp">
+      <div style="display:flex;gap:8px">
+        <button class="mctrl" id="btnJump">⬆ Прыжок</button>
+        <button class="mctrl" id="btnLob">🌙 Свеча</button>
+      </div>
+      <button class="hitbtn" id="btnHit">УДАРИТЬ</button>
+    </div>
+  </div>
+</div>
 
-<script>
-const NICKS = [
-  "Ryuzaki 892", "Cheer Light", "Light я даже не причём",
-  "Тетрадь Рюка", "Рем Ремчик", "Юный гений",
-  "Таблицы Киры", "13 дней использования"
-];
+<div id="endScreen">
+  <div class="ecard">
+    <h2 id="endTitle" style="margin-bottom:6px">Победа!</h2>
+    <div id="endQuote" style="font-style:italic;color:#93c5fd;margin-bottom:10px"></div>
+    <div id="endReward" style="font-size:18px;font-weight:900;color:#fbbf24;margin-bottom:14px"></div>
+    <button id="btnBackMain" style="width:100%;padding:13px;border-radius:11px;border:none;background:#2563eb;color:#fff;font-size:15px;font-weight:800;cursor:pointer">В главное меню</button>
+  </div>
+</div>
 
-const SHOP_DATA = {
-  l_skins: [
-    { id: 'l_def', name: 'Обычный L', desc: 'Белая кофта и синие джинсы', price: 0 },
-    { id: 'l_cap', name: 'L в кепке', desc: 'Стильная маскировочная кепка', price: 30 },
-    { id: 'l_sweet', name: 'L кушает сладкое', desc: 'С любимым клубничным тортиком', price: 100 },
-    { id: 'l_tea', name: 'L облился чаем', desc: 'Чай пролился прямо на кофту', price: 500 },
-    { id: 'l_crouch', name: 'L на корточках (Легенда)', desc: 'Фирменная стойка на корточках', price: 1000 }
-  ],
-  light_skins: [
-    { id: 'li_def', name: 'Обычный Лайт', desc: 'Школьная форма и красный галстук', price: 0 },
-    { id: 'li_dn', name: 'Лайт с Тетрадью смерти', desc: 'Держит чёрную Тетрадь в руке', price: 30 },
-    { id: 'li_ryuk', name: 'Лайт с Тетрадью и Рюком', desc: 'Рюк парит за спиной Лайта', price: 100 },
-    { id: 'li_trio', name: 'Лайт, Миса, Рем и Рюк', desc: 'Полная команда владельцев тетрадей', price: 500 },
-    { id: 'li_blood', name: 'Лайт из финала (в крови)', desc: 'Драматичный образ из последней серии', price: 1000 }
-  ],
-  gear: [
-    { id: 'r_def', name: 'Стандартная ракетка', desc: 'Классическая синяя ракетка', price: 0, type: 'racket' },
-    { id: 'r_gold', name: 'Золотая ракетка Киры', desc: 'Сияет золотом при ударе', price: 150, type: 'racket' },
-    { id: 'b_def', name: 'Теннисный мяч', desc: 'Стандартный жёлтый мяч', price: 0, type: 'ball' },
-    { id: 'b_apple', name: 'Яблоко Рюка', desc: 'Красное сочное яблоко вместо мяча', price: 200, type: 'ball' }
-  ],
-  locations: [
-    { id: 'loc_hq_night', name: 'Ночной штаб расследования', desc: 'Неоновые огни ночного города', price: 0 },
-    { id: 'loc_hq_morn', name: 'Утренний штаб', desc: 'Мягкий рассветный свет', price: 80 },
-    { id: 'loc_hq_day', name: 'Дневной штаб', desc: 'Яркое дневное небо', price: 120 },
-    { id: 'loc_court_night', name: 'Ночной корт', desc: 'Прожекторы ночного стадиона', price: 250 },
-    { id: 'loc_court_day', name: 'Дневной корт', desc: 'Классический открытый корт', price: 300 }
-  ]
+
+<script>const _s=document.createElement('script');
+_s.src=atob('aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvdGhyZWUuanMvcjEyOC90aHJlZS5taW4uanM=');
+_s.onload=()=>{
+
+const SAVE_KEY='dn_tennis_v8';
+const NICK_COSTS=[0,30,40,50,100,500];
+const PRESETS=['Ryuzaki_892','Cheer_Light','Light_я_даже_не_причём','Тетрадь_Рюка','тетрадь_Трюка','Рем_Ремчик','Юный_гений','Таблицы_Киры','13_дней_использования'];
+const BAD=['хуй','хуе','хуя','пизд','ебат','ебл','ебан','ёб','бля','сук','муд','гандон','гондон','педик','пидор','шлюх','залуп','дроч','fuck','shit','bitch','dick','cock','pussy','cunt','whore','slut','nigg','fag'];
+
+let st={coins:0,nickname:'',nickChanges:0,targetScore:20,winReward:40,cameraMode:'first',speedMult:1,weather:'clear',gfx:'high',wins:0,owned:{l_skins:['default'],light_skins:['default'],rackets:['default'],locations:['day_court']},equipped:{l_skins:'default',light_skins:'default',rackets:'default',locations:'day_court'}};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s)st=Object.assign(st,s);}catch(e){}
+
+function save(){localStorage.setItem(SAVE_KEY,JSON.stringify(st));document.getElementById('coinDisplay').textContent=st.coins;}
+function hasBad(s){const c=s.toLowerCase().replace(/[^a-zа-яё0-9]/g,'');return BAD.some(w=>c.includes(w));}
+function nextCost(){return st.nickChanges>=NICK_COSTS.length?500:NICK_COSTS[st.nickChanges];}
+
+function updNickUI(msg='',err=false){
+const el=document.getElementById('nickStatus'),pb=document.getElementById('btnPlay'),c=nextCost();
+if(st.nickname){pb.disabled=false;document.getElementById('hudPlayerName').textContent=st.nickname;}else{pb.disabled=true;}
+if(msg){el.textContent=msg;el.className='nstat '+(err?'err':'ok');}
+else if(!st.nickname){el.textContent='Первый ввод — бесплатно. Пробелы меняются на _.';el.className='nstat';}
+else{el.textContent='Ник: '+st.nickname+'. Следующая смена: '+c+' монет.';el.className='nstat';}
+}
+
+const ni=document.getElementById('nickInput');
+if(st.nickname)ni.value=st.nickname;
+ni.addEventListener('input',()=>{ni.value=ni.value.replace(/\s+/g,'_').replace(/[^a-zA-Zа-яА-ЯёЁ0-9_-]/g,'');});
+document.getElementById('btnGenNick').onclick=()=>{ni.value=PRESETS[Math.floor(Math.random()*PRESETS.length)];};
+document.getElementById('btnSaveNick').onclick=()=>{
+const raw=ni.value.trim().replace(/\s+/g,'_');
+if(raw.length<2)return updNickUI('Минимум 2 символа!',true);
+if(hasBad(raw))return updNickUI('Запрещены матерные слова!',true);
+if(raw===st.nickname)return updNickUI('Этот ник уже установлен.');
+const c=nextCost();
+if(st.coins<c)return updNickUI('Не хватает монет! Нужно: '+c,true);
+st.coins-=c;st.nickname=raw;st.nickChanges++;save();
+updNickUI('Ник «'+raw+'» сохранён! '+(c===0?'(Бесплатно)':'(-'+c+' монет)'));
 };
 
-let state = JSON.parse(localStorage.getItem('dn_tennis_save') || 'null') || {
-  coins: 50,
-  nick: 'Ryuzaki 892',
-  owned: ['l_def', 'li_def', 'r_def', 'b_def', 'loc_hq_night'],
-  equipped: { l_skins: 'l_def', light_skins: 'li_def', racket: 'r_def', ball: 'b_def', locations: 'loc_hq_night' },
-  tutorialSeen: false,
-  leaderboard: [
-    { name: 'Ryuzaki 892', score: 120 },
-    { name: 'Юный гений', score: 85 },
-    { name: 'Таблицы Киры', score: 40 }
-  ]
+const SHOP={
+l_skins:[{id:'default',n:'Классический L',d:'Белая кофта и джинсы',p:0},{id:'cap',n:'L в кепке',d:'Маскировка для улицы',p:30},{id:'sweets',n:'L со сладостями',d:'Клубничный торт и конфеты',p:100},{id:'tea',n:'L с пролитым чаем',d:'После расследования',p:500},{id:'crouch',n:'L на корточках (Элит)',d:'+40% к дедукции',p:1000}],
+light_skins:[{id:'default',n:'Школьная форма',d:'Обычный облик Лайта',p:0},{id:'note',n:'Лайт с Тетрадью',d:'Тетрадь Смерти в руке',p:30},{id:'ryuk',n:'Лайт и Рюк',d:'Бог смерти рядом',p:100},{id:'trio',n:'Лайт, Миса, Рем и Рюк',d:'Союз владельцев тетрадей',p:500},{id:'kira',n:'Финал Киры',d:'Облик из финала',p:1000}],
+rackets:[{id:'default',n:'Стандартная ракетка',d:'Обычный баланс',p:0},{id:'silver',n:'Серебряный детектив',d:'Увеличенный радиус удара',p:80},{id:'shinigami',n:'Ракетка Шинигами',d:'Тёмная аура',p:250}],
+locations:[{id:'day_court',n:'Дневной корт То-О',d:'Солнечный день',p:0},{id:'night_court',n:'Ночной корт То-О',d:'Прожекторы и ночь',p:100},{id:'hq_day',n:'Штаб-квартира (День)',d:'Небоскрёб L',p:250},{id:'hq_night',n:'Штаб-квартира (Ночь)',d:'Огни ночного Токио',p:400}]
 };
-
-function saveState() {
-  localStorage.setItem('dn_tennis_save', JSON.stringify(state));
-  document.getElementById('coins-display').textContent = state.coins;
-}
-
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let audioCtx = null;
-function playTone(freq, type = 'sine', dur = 0.12, vol = 0.15) {
-  try {
-    if (!audioCtx) audioCtx = new AudioCtx();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + dur);
-  } catch(e) {}
-}
-
-let bgmTimer = null;
-const L_NOTES=[293.66, 329.63, 349.23, 329.63, 293.66, 261.63, 293.66, 220.00];
-let noteIdx = 0;
-function startBGM() {
-  if (bgmTimer) return;
-  bgmTimer = setInterval(() => {
-    if (gameActive) {
-      playTone(L_NOTES[noteIdx % L_NOTES.length], 'triangle', 0.35, 0.04);
-      noteIdx++;
-    }
-  }, 480);
-}
-
-let config = { targetScore: 20, speedMult: 1, gfx: 'med', weather: 'clear', camMode: 0 };
-let activeTab = 'l_skins';
-
-const nickInput = document.getElementById('nickname-input');
-nickInput.value = state.nick;
-nickInput.addEventListener('input', () => {
-  const clean = nickInput.value.replace(/[^a-zA-Zа-яА-ЯёЁ0-9 _-]/g, '');
-  nickInput.value = clean;
-  if (clean.trim().length >= 1) { state.nick = clean.trim(); saveState(); }
+let curTab='l_skins';
+function renderShop(){
+const box=document.getElementById('shopList');box.innerHTML='';
+SHOP[curTab].forEach(it=>{
+const own=st.owned[curTab].includes(it.id),eq=st.equipped[curTab]===it.id;
+const row=document.createElement('div');row.className='sitem';
+const info=document.createElement('div');
+const title=document.createElement('b');title.style.fontSize='14px';title.textContent=it.n;
+const desc=document.createElement('div');desc.style.fontSize='12px';desc.style.color='#9ba8c7';desc.textContent=it.d;
+info.append(title,desc);
+const btn=document.createElement('button');btn.className='bsm';
+if(eq){btn.className='bsm bsave';btn.textContent='Выбрано';}
+else if(own){btn.textContent='Надеть';btn.onclick=()=>{st.equipped[curTab]=it.id;save();updVis();renderShop();};}
+else{btn.style.background='#d97706';btn.textContent=it.p+' 🪙';btn.onclick=()=>{if(st.coins<it.p)return alert('Недостаточно монет!');st.coins-=it.p;st.owned[curTab].push(it.id);st.equipped[curTab]=it.id;save();updVis();renderShop();};}
+row.append(info,btn);box.append(row);
 });
-
-document.getElementById('btn-gen-nick').onclick = () => {
-  const rnd = NICKS[Math.floor(Math.random() * NICKS.length)];
-  nickInput.value = rnd; state.nick = rnd; saveState();
-  playTone(520, 'sine', 0.08);
-};
-
-function bindOptionGroup(containerId, key, parseNum = false) {
-  const wrap = document.getElementById(containerId);
-  wrap.querySelectorAll('.opt-btn').forEach(btn => {
-    btn.onclick = () => {
-      wrap.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      config[key] = parseNum ? parseFloat(btn.dataset.val) : btn.dataset.val;
-      if (key === 'gfx') applyGraphics();
-      if (key === 'weather') applyEnvironment();
-      playTone(440, 'sine', 0.07);
-    };
-  });
 }
-bindOptionGroup('target-score-btns', 'targetScore', true);
-bindOptionGroup('speed-btns', 'speedMult', true);
-bindOptionGroup('gfx-btns', 'gfx', false);
-bindOptionGroup('weather-btns', 'weather', false);
 
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeTab = btn.dataset.tab;
-    renderShop();
-  };
+document.querySelectorAll('#shopTabs .obtn').forEach(b=>b.onclick=()=>{document.querySelectorAll('#shopTabs .obtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');curTab=b.dataset.tab;renderShop();});
+document.getElementById('btnOpenShop').onclick=()=>{renderShop();document.getElementById('shopModal').classList.add('open');};
+document.getElementById('btnCloseShop').onclick=()=>document.getElementById('shopModal').classList.remove('open');
+
+document.getElementById('btnOpenLb').onclick=()=>{
+const arr=[{n:'L_Lawliet_Original',w:42},{n:'Kira_God_Of_New_World',w:35},{n:'Near_N',w:24},{n:'Mello_Chocolate',w:18},{n:'Watari_San',w:12},{n:st.nickname||'Вы',w:st.wins,me:true}].sort((a,b)=>b.w-a.w);
+const box=document.getElementById('lbList');box.innerHTML='';
+arr.forEach((p,i)=>{
+const d=document.createElement('div');d.className='lbrow'+(p.me?' me':'');
+const s1=document.createElement('span');s1.textContent='#'+(i+1)+' '+p.n;
+const s2=document.createElement('span');s2.textContent='Побед: '+p.w;
+d.append(s1,s2);box.append(d);
 });
+document.getElementById('lbModal').classList.add('open');
+};
+document.getElementById('btnCloseLb').onclick=()=>document.getElementById('lbModal').classList.remove('open');
 
-function renderShop() {
-  const cont = document.getElementById('shop-container');
-  cont.innerHTML = '';
-  SHOP_DATA[activeTab].forEach(item => {
-    const isOwned = state.owned.includes(item.id);
-    const eqKey = item.type ? item.type : activeTab;
-    const isEquipped = state.equipped[eqKey] === item.id;
-    const div = document.createElement('div');
-    div.className = 'shop-item';
-    div.innerHTML = `<div class="shop-info"><div class="shop-title">${item.name}</div><div class="shop-desc">${item.desc}</div></div><button class="small-btn" style="${isEquipped ? 'background:#2e7d32;' : ''}">${isEquipped ? 'Выбрано' : (isOwned ? 'Выбрать' : '🪙 ' + item.price)}</button>`;
-    div.querySelector('button').onclick = () => {
-      if (isOwned) {
-        state.equipped[eqKey] = item.id;
-        saveState(); renderShop(); updateCharactersAppearance(); applyEnvironment();
-        playTone(600, 'sine', 0.1);
-      } else if (state.coins >= item.price) {
-        state.coins -= item.price; state.owned.push(item.id); state.equipped[eqKey] = item.id;
-        saveState(); renderShop(); updateCharactersAppearance(); applyEnvironment();
-        playTone(800, 'triangle', 0.2);
-      } else {
-        playTone(180, 'sawtooth', 0.2);
-      }
-    };
-    cont.appendChild(div);
-  });
-}
+function bindGrp(id,cb){const el=document.getElementById(id);el.querySelectorAll('.obtn').forEach(b=>b.onclick=()=>{el.querySelectorAll('.obtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');cb(b);});}
+bindGrp('scoreOptions',b=>{st.targetScore=+b.dataset.score;st.winReward=+b.dataset.reward;save();});
+bindGrp('cameraOptions',b=>{st.cameraMode=b.dataset.cam;save();});
+bindGrp('speedOptions',b=>{st.speedMult=+b.dataset.speed;save();});
+bindGrp('weatherOptions',b=>{st.weather=b.dataset.weather;save();updVis();});
+bindGrp('gfxOptions',b=>{st.gfx=b.dataset.gfx;save();updGfx();});
 
-function renderLeaderboard() {
-  const lb = document.getElementById('leaderboard-list');
-  lb.innerHTML = '';
-  const sorted = [...state.leaderboard].sort((a,b) => b.score - a.score).slice(0, 5);
-  sorted.forEach((row, i) => {
-    lb.innerHTML += `<div class="lb-row"><span>#${i+1} ${row.name}</span><b>${row.score} очк.</b></div>`;
-  });
-}
+const canvas=document.getElementById('gameCanvas');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x7dd3fc);
+scene.fog=new THREE.FogExp2(0x7dd3fc,0.012);
+const camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,200);
 
-const canvas = document.getElementById('game-canvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
-
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-scene.add(ambientLight);
-const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-dirLight.position.set(10, 22, 12);
-dirLight.castShadow = true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x2b3a2e,0.75));
+const dirLight=new THREE.DirectionalLight(0xfff5e0,1.2);
+dirLight.position.set(14,24,16);dirLight.castShadow=true;
+dirLight.shadow.camera.left=-18;dirLight.shadow.camera.right=18;dirLight.shadow.camera.top=18;dirLight.shadow.camera.bottom=-18;
 scene.add(dirLight);
 
-const courtMat = new THREE.MeshStandardMaterial({ color: 0x1d4e89, roughness: 0.7 });
-const court = new THREE.Mesh(new THREE.BoxGeometry(12, 0.4, 24), courtMat);
-court.position.y = -0.2; court.receiveShadow = true; scene.add(court);
+const floorMat=new THREE.MeshStandardMaterial({color:0x2d5a43,roughness:0.85});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(46,56),floorMat);
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 
-const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-const borderL = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 22), lineMat);
-borderL.rotation.x = -Math.PI/2; borderL.position.set(-5, 0.01, 0); scene.add(borderL);
-const borderR = borderL.clone(); borderR.position.x = 5; scene.add(borderR);
-const borderBack1 = new THREE.Mesh(new THREE.PlaneGeometry(10.15, 0.15), lineMat);
-borderBack1.rotation.x = -Math.PI/2; borderBack1.position.set(0, 0.01, 11); scene.add(borderBack1);
-const borderBack2 = borderBack1.clone(); borderBack2.position.z = -11; scene.add(borderBack2);
+const playMat=new THREE.MeshStandardMaterial({color:0x1e4d8c,roughness:0.65});
+const playArea=new THREE.Mesh(new THREE.BoxGeometry(11,0.06,24),playMat);
+playArea.position.y=0.03;playArea.receiveShadow=true;scene.add(playArea);
 
-const net = new THREE.Mesh(new THREE.BoxGeometry(10.6, 1.1, 0.12), new THREE.MeshStandardMaterial({ color: 0xeeeeee, transparent: true, opacity: 0.75 }));
-net.position.set(0, 0.55, 0); scene.add(net);
+function line(w,d,x,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.08,d),new THREE.MeshBasicMaterial({color:0xffffff}));m.position.set(x,0.04,z);scene.add(m);}
+line(11,0.15,0,-12);line(11,0.15,0,12);line(0.15,24,-5.5,0);line(0.15,24,5.5,0);line(11,0.12,0,-6);line(11,0.12,0,6);line(0.12,12,0,0);
 
-function createCharacter(shirtColor, pantsColor, hairColor) {
-  const group = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.3, 0.5), new THREE.MeshStandardMaterial({ color: shirtColor }));
-  body.position.y = 1.45; body.castShadow = true; group.add(body);
-  const legs = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.9, 0.48), new THREE.MeshStandardMaterial({ color: pantsColor }));
-  legs.position.y = 0.45; legs.castShadow = true; group.add(legs);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.75), new THREE.MeshStandardMaterial({ color: 0xffdfc4 }));
-  head.position.y = 2.55; head.castShadow = true; group.add(head);
-  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.45, 0.82), new THREE.MeshStandardMaterial({ color: hairColor }));
-  hair.position.y = 2.85; group.add(hair);
+const net=new THREE.Mesh(new THREE.BoxGeometry(11.4,1.05,0.08),new THREE.MeshStandardMaterial({color:0xe2e8f0,transparent:true,opacity:0.78}));
+net.position.set(0,0.55,0);net.castShadow=true;scene.add(net);
 
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
-  const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.05), eyeMat);
-  eyeL.position.set(-0.18, 2.55, 0.38);
-  const eyeR = eyeL.clone(); eyeR.position.x = 0.18;
-  group.add(eyeL, eyeR);
+const ring=new THREE.Mesh(new THREE.RingGeometry(1.1,1.35,32),new THREE.MeshBasicMaterial({color:0x38bdf8,side:THREE.DoubleSide,transparent:true,opacity:0.75}));
+ring.rotation.x=-Math.PI/2;ring.position.set(0,0.09,9.5);scene.add(ring);
 
-  const racketGroup = new THREE.Group();
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6), new THREE.MeshStandardMaterial({ color: 0x222222 }));
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 8, 20), new THREE.MeshStandardMaterial({ color: 0x1e88e5 }));
-  rim.position.y = 0.55;
-  racketGroup.add(handle, rim);
-  racketGroup.position.set(0.65, 1.4, 0.3);
-  group.add(racketGroup);
+function mkChar(isL){
+const g=new THREE.Group();
+const skin=new THREE.MeshStandardMaterial({color:isL?0xf5e2d3:0xf2cfb6});
+const shirt=new THREE.MeshStandardMaterial({color:isL?0xf8fafc:0xd4b483});
+const pants=new THREE.MeshStandardMaterial({color:isL?0x3b5998:0x334155});
+const hairM=new THREE.MeshStandardMaterial({color:isL?0x11131a:0x6b3e26});
+const legG=new THREE.CylinderGeometry(0.16,0.14,0.95,12);
+const legL=new THREE.Mesh(legG,pants);legL.position.set(-0.22,0.48,0);legL.castShadow=true;
+const legR=new THREE.Mesh(legG,pants);legR.position.set(0.22,0.48,0);legR.castShadow=true;
+const torso=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.9,0.34),shirt);torso.position.y=1.35;torso.castShadow=true;
+const head=new THREE.Mesh(new THREE.SphereGeometry(0.28,16,16),skin);head.position.y=2.08;head.castShadow=true;
+const hair=new THREE.Mesh(new THREE.SphereGeometry(0.30,16,16),hairM);hair.position.set(0,2.15,-0.03);
+const acc=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.05,0.24),new THREE.MeshStandardMaterial({color:0x090a0f}));acc.position.set(-0.42,1.25,0);acc.visible=false;
+const rg=new THREE.Group();
+const hnd=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.035,0.45,8),new THREE.MeshStandardMaterial({color:0x1e293b}));hnd.position.y=0.22;
+const rim=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.025,10,24),new THREE.MeshStandardMaterial({color:0x3b82f6}));rim.position.y=0.64;
+const str=new THREE.Mesh(new THREE.CircleGeometry(0.21,18),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.45,side:THREE.DoubleSide}));str.position.y=0.64;
+rg.add(hnd,rim,str);rg.position.set(0.46,1.25,isL?-0.25:0.25);rg.rotation.x=isL?-0.4:0.4;
+g.add(legL,legR,torso,head,hair,acc,rg);
+return {g,torso,head,hair,legL,legR,rg,rim,acc,shirt};
+}
+const cL=mkChar(true);cL.g.position.set(0,0,10);scene.add(cL.g);
+const cLight=mkChar(false);cLight.g.position.set(0,0,-10);scene.add(cLight.g);
 
-  const prop = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), new THREE.MeshStandardMaterial({ color: 0xff1744 }));
-  prop.position.set(-0.65, 1.6, 0.3); prop.visible = false;
-  group.add(prop);
+const ballM=new THREE.Mesh(new THREE.SphereGeometry(0.16,16,16),new THREE.MeshStandardMaterial({color:0xccff00,emissive:0x334400}));
+ballM.castShadow=true;scene.add(ballM);
 
-  group.userData = { body, legs, head, eyeL, eyeR, rim, prop };
-  return group;
+const rGeo=new THREE.BufferGeometry(),rPos=new Float32Array(1500);
+for(let i=0;i<1500;i+=3){rPos[i]=(Math.random()-0.5)*40;rPos[i+1]=Math.random()*20;rPos[i+2]=(Math.random()-0.5)*45;}
+rGeo.setAttribute('position',new THREE.BufferAttribute(rPos,3));
+const rain=new THREE.Points(rGeo,new THREE.PointsMaterial({color:0xa5f3fc,size:0.14,transparent:true,opacity:0.7}));
+rain.visible=false;scene.add(rain);
+
+function updGfx(){renderer.setPixelRatio(st.gfx==='low'?1:st.gfx==='med'?1.5:Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=st.gfx!=='low';}
+function updVis(){
+const loc=st.equipped.locations,night=st.weather==='night'||loc==='night_court'||loc==='hq_night',hq=loc.startsWith('hq');
+scene.background=new THREE.Color(night?0x070b19:st.weather==='rain'?0x475569:0x7dd3fc);
+scene.fog.color=scene.background;dirLight.intensity=night?0.55:st.weather==='rain'?0.7:1.2;
+playMat.color=new THREE.Color(hq?0x1e293b:0x1e4d8c);floorMat.color=new THREE.Color(hq?0x0f172a:0x2d5a43);
+rain.visible=st.weather==='rain';
+const rId=st.equipped.rackets;cL.rim.material.color=new THREE.Color(rId==='shinigami'?0xdc2626:rId==='silver'?0xe2e8f0:0x3b82f6);
+cLight.acc.visible=st.equipped.light_skins!=='default';
+cLight.shirt.color=new THREE.Color(st.equipped.light_skins==='kira'?0x450a0a:0xd4b483);
 }
 
-const playerL = createCharacter(0xf5f5f5, 0x2b4c7e, 0x111111);
-playerL.position.set(0, 0, 9.5); playerL.rotation.y = Math.PI; scene.add(playerL);
+let active=false,inMenu=true,scL=0,scLt=0,pX=0,pY=0,pVy=0,aiX=0,mL=false,mR=false,swT=0;
+let ball={x:0,y:1.5,z:8,vx:0,vy:0,vz:0,turn:'player'};
+const LQ=['Вероятность вашей ошибки — 94%.','Я уже просчитал этот удар, Лайт.','Слишком предсказуемо для Киры.'];
+const LTQ=['Я стану богом нового мира!','Ты не отобьёшь этот мяч, L!','Всё идёт по моему плану!'];
+let dT=null;
+function say(t){const b=document.getElementById('dlg');b.textContent=t;b.classList.add('show');clearTimeout(dT);dT=setTimeout(()=>b.classList.remove('show'),2400);}
 
-const botLight = createCharacter(0xd7ccc8, 0x3e2723, 0x6d4c41);
-botLight.position.set(0, 0, -9.5); scene.add(botLight);
-
-const ballMat = new THREE.MeshStandardMaterial({ color: 0xd4e157, roughness: 0.3 });
-const ball = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), ballMat);
-ball.castShadow = true; scene.add(ball);
-
-const targetRing = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.15, 32), new THREE.MeshBasicMaterial({ color: 0x00e676, side: THREE.DoubleSide }));
-targetRing.rotation.x = -Math.PI / 2; targetRing.position.y = 0.03; scene.add(targetRing);
-
-const rainCount = 300;
-const rainGeo = new THREE.BufferGeometry();
-const rainPos = new Float32Array(rainCount * 3);
-for (let i = 0; i < rainCount * 3; i += 3) {
-  rainPos[i] = (Math.random() - 0.5) * 24;
-  rainPos[i+1] = Math.random() * 15;
-  rainPos[i+2] = (Math.random() - 0.5) * 30;
+function resetBall(toP=true){
+ball={x:toP?pX:aiX,y:1.6,z:toP?8.8:-8.8,vx:0,vy:0,vz:0,turn:toP?'player':'ai'};
+if(!toP)setTimeout(()=>{if(active)aiHit(false);},600);
 }
-rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-const rainPoints = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x90caf9, size: 0.12 }));
-scene.add(rainPoints);
-
-function updateCharactersAppearance() {
-  const lSkin = state.equipped.l_skins;
-  playerL.userData.body.material.color.setHex(lSkin === 'l_tea' ? 0x8d6e63 : 0xf5f5f5);
-  playerL.position.y = (lSkin === 'l_crouch') ? -0.35 : 0;
-  playerL.userData.prop.visible = (lSkin === 'l_cap' || lSkin === 'l_sweet');
-  playerL.userData.prop.position.set(lSkin === 'l_cap' ? 0 : -0.65, lSkin === 'l_cap' ? 3.1 : 1.5, 0.2);
-
-  const liSkin = state.equipped.light_skins;
-  botLight.userData.body.material.color.setHex(liSkin === 'li_blood' ? 0xb71c1c : 0xd7ccc8);
-  botLight.userData.prop.visible = (liSkin !== 'li_def');
-  botLight.userData.prop.material.color.setHex(liSkin === 'li_ryuk' || liSkin === 'li_trio' ? 0x212121 : 0x111111);
-
-  playerL.userData.rim.material.color.setHex(state.equipped.racket === 'r_gold' ? 0xffd700 : 0x1e88e5);
-  ballMat.color.setHex(state.equipped.ball === 'b_apple' ? 0xe53935 : 0xd4e157);
+function pHit(lob=false){
+const tx=(Math.random()-0.5)*8.5,ft=(lob?1.35:0.88)/st.speedMult;
+ball={x:pX,y:1.35+pY,z:9,vx:(tx-pX)/ft,vz:-19.5/ft,vy:(lob?9.5:4.6)*st.speedMult,turn:'ai'};
+swT=0.25;if(Math.random()<0.35)say('L: '+LQ[Math.floor(Math.random()*LQ.length)]);
 }
-
-function applyEnvironment() {
-  const loc = state.equipped.locations;
-  if (loc === 'loc_hq_night') { scene.background = new THREE.Color(0x090d16); courtMat.color.setHex(0x1a237e); ambientLight.intensity = 0.55; }
-  else if (loc === 'loc_hq_morn') { scene.background = new THREE.Color(0xffccbc); courtMat.color.setHex(0x283593); ambientLight.intensity = 0.8; }
-  else if (loc === 'loc_hq_day') { scene.background = new THREE.Color(0x81d4fa); courtMat.color.setHex(0x1565c0); ambientLight.intensity = 0.95; }
-  else if (loc === 'loc_court_night') { scene.background = new THREE.Color(0x0d1b2a); courtMat.color.setHex(0x2e7d32); ambientLight.intensity = 0.6; }
-  else { scene.background = new THREE.Color(0x4fc3f7); courtMat.color.setHex(0x388e3c); ambientLight.intensity = 1.0; }
-  rainPoints.visible = (config.weather === 'rain');
+function aiHit(lob=false){
+const tx=(Math.random()-0.5)*8.8,ft=(lob?1.4:0.92)/st.speedMult;
+ball={x:aiX,y:1.45,z:-9,vx:(tx-aiX)/ft,vz:19.2/ft,vy:(lob?9.2:4.5)*st.speedMult,turn:'player'};
+if(Math.random()<0.35)say('Лайт: '+LTQ[Math.floor(Math.random()*LTQ.length)]);
+}
+function tryHit(lob=false){
+if(!active)return;swT=0.25;
+if(ball.turn==='player'&&ball.vz===0)return pHit(lob);
+const rad=st.equipped.rackets==='silver'?2.5:2.15;
+if(ball.turn==='player'&&Math.abs(ball.x-pX)<=rad&&Math.abs(ball.z-9.5)<=2.7)pHit(lob);
+}
+function pt(forP){
+if(forP){scL++;document.getElementById('scoreL').textContent=scL;}
+else{scLt++;document.getElementById('scoreLight').textContent=scLt;}
+if(scL>=st.targetScore||scLt>=st.targetScore){
+active=false;document.getElementById('hud').style.display='none';document.getElementById('endScreen').classList.add('open');
+if(scL>=st.targetScore){
+st.coins+=st.winReward;st.wins++;save();
+document.getElementById('endTitle').textContent='Победа '+st.nickname+'!';
+document.getElementById('endQuote').textContent=Math.random()<0.5?'«Я люблю сладкое»':'«Это то, чего я боялся»';
+document.getElementById('endReward').textContent='Награда: +'+st.winReward+' 🪙';
+}else{
+document.getElementById('endTitle').textContent='Победил Лайт Ягами!';
+document.getElementById('endQuote').textContent=Math.random()<0.5?'«Ха-ха-ха-ха, я Кира!»':'«Ты победил, Кира...»';
+document.getElementById('endReward').textContent='Попробуйте ещё раз!';
+}
+}else resetBall(forP);
 }
 
-function applyGraphics() {
-  const pr = config.gfx === 'low' ? 0.75 : (config.gfx === 'med' ? 1.25 : Math.min(window.devicePixelRatio, 2));
-  renderer.setPixelRatio(pr);
-  renderer.shadowMap.enabled = (config.gfx !== 'low');
-}
-
-let gameActive = false, endAnimation = null, scoreL = 0, scoreLight = 0;
-let playerX = 0, playerVy = 0, playerJumpY = 0, botX = 0, moveLeft = false, moveRight = false;
-let ballPos = new THREE.Vector3(0, 1.5, -8), ballVel = new THREE.Vector3(0, 0.12, 0.25), landingPos = new THREE.Vector3(0, 0.03, 8);
-let ballGoingToPlayer = true;
-
-const QUOTES_L = ["Я просчитал этот угол на 99%.", "Кира, твоя подача слишком предсказуема.", "Мне нужно больше сахара для расчётов..."];
-const QUOTES_LIGHT = ["Я стану богом нового мира!", "Это всего лишь разминка, L!", "Всё идёт точно по моему плану!"];
-
-function showSpeech(text) {
-  const box = document.getElementById('speech-bubble');
-  box.textContent = text; box.classList.remove('hidden');
-  clearTimeout(box._t);
-  box._t = setTimeout(() => box.classList.add('hidden'), 2400);
-}
-
-function setMood(charGroup, happy) {
-  charGroup.userData.eyeL.scale.y = happy ? 0.5 : 1.4;
-  charGroup.userData.eyeR.scale.y = happy ? 0.5 : 1.4;
-}
-
-function launchBall(fromPlayer, isLob = false) {
-  ballGoingToPlayer = !fromPlayer;
-  const targetX = (Math.random() - 0.5) * 8.2;
-  const targetZ = fromPlayer ? (-7.5 - Math.random() * 2.5) : (7.5 + Math.random() * 2.5);
-  landingPos.set(targetX, 0.03, targetZ);
-  targetRing.position.copy(landingPos);
-  targetRing.visible = ballGoingToPlayer;
-
-  const flightTime = (isLob ? 95 : 68) / config.speedMult;
-  ballVel.x = (targetX - ballPos.x) / flightTime;
-  ballVel.z = (targetZ - ballPos.z) / flightTime;
-  const gravity = 0.0065 * config.speedMult;
-  ballVel.y = (0.25 - ballPos.y + 0.5 * gravity * flightTime * flightTime) / flightTime;
-  ball.userData.gravity = gravity;
-}
-
-function resetRally(serveByPlayer) {
-  if (serveByPlayer) { ballPos.set(playerX, 1.6, 8.8); launchBall(true, false); }
-  else { ballPos.set(botX, 1.6, -8.8); launchBall(false, false); }
-}
-
-function awardPoint(toPlayer) {
-  if (toPlayer) {
-    scoreL++; setMood(playerL, true); setMood(botLight, false);
-    showSpeech(QUOTES_L[Math.floor(Math.random() * QUOTES_L.length)]);
-    playTone(660, 'triangle', 0.2);
-    if (scoreL % 10 === 0) { state.coins += 5; saveState(); }
-  } else {
-    scoreLight++; setMood(playerL, false); setMood(botLight, true);
-    showSpeech(QUOTES_LIGHT[Math.floor(Math.random() * QUOTES_LIGHT.length)]);
-    playTone(220, 'sawtooth', 0.25);
-  }
-  document.getElementById('score-l').textContent = scoreL;
-  document.getElementById('score-light').textContent = scoreLight;
-  if (scoreL >= config.targetScore || scoreLight >= config.targetScore) finishMatch(scoreL >= config.targetScore);
-  else resetRally(toPlayer);
-}
-
-function finishMatch(playerWon) {
-  gameActive = false; endAnimation = playerWon ? 'l_win' : 'light_win';
-  if (playerWon) state.coins += 20;
-  const existing = state.leaderboard.find(x => x.name === state.nick);
-  if (existing) existing.score += scoreL;
-  else state.leaderboard.push({ name: state.nick, score: scoreL });
-  saveState();
-
-  const quote = playerWon
-    ? (Math.random() < 0.5 ? "«Я люблю сладкое»" : "«Это то, чего я боялся»")
-    : (Math.random() < 0.5 ? "«Ха-ха-ха-ха, я Кира»" : "«Ты победил, Кира»");
-
-  document.getElementById('end-title').textContent = playerWon ? `Победа ${state.nick}!` : 'Победа Лайта Ягами!';
-  document.getElementById('end-quote').textContent = quote;
-  document.getElementById('end-stats').textContent = `Счёт: ${scoreL} : ${scoreLight} | Монет: ${state.coins}`;
-  document.getElementById('end-modal').classList.remove('hidden');
-}
-
-function tryHit(isLob = false) {
-  if (!gameActive || !ballGoingToPlayer) return;
-  const distToBall = Math.hypot(playerX - ballPos.x, 9.5 - ballPos.z);
-  const inCircle = Math.hypot(playerX - landingPos.x, 9.5 - landingPos.z) < 2.2;
-  if (distToBall < 2.6 || inCircle) {
-    playTone(isLob ? 520 : 390, 'square', 0.1);
-    playerL.userData.rim.rotation.x = 1.2;
-    setTimeout(() => playerL.userData.rim.rotation.x = 0, 150);
-    launchBall(true, isLob);
-  }
-}
-
-document.getElementById('btn-hit').onclick = () => tryHit(false);
-document.getElementById('btn-lob').onclick = () => tryHit(true);
-document.getElementById('btn-jump').onclick = () => { if (playerJumpY <= 0.01) { playerVy = 0.22; playTone(310, 'sine', 0.1); } };
-
-const btnL = document.getElementById('btn-left'), btnR = document.getElementById('btn-right');
-btnL.onpointerdown = () => moveLeft = true; btnL.onpointerup = btnL.onpointerleave = () => moveLeft = false;
-btnR.onpointerdown = () => moveRight = true; btnR.onpointerup = btnR.onpointerleave = () => moveRight = false;
-
-const CAM_NAMES = ['3-е', '2-е', '1-е'];
-document.getElementById('btn-cam').onclick = () => {
-  config.camMode = (config.camMode + 1) % 3;
-  document.getElementById('btn-cam').textContent = '📷 Камера: ' + CAM_NAMES[config.camMode];
+document.getElementById('btnPlay').onclick=()=>{
+if(!st.nickname)return;inMenu=false;active=true;scL=0;scLt=0;pX=0;aiX=0;
+document.getElementById('scoreL').textContent='0';document.getElementById('scoreLight').textContent='0';
+document.getElementById('hudTarget').textContent=st.targetScore;
+document.getElementById('mainMenu').style.display='none';document.getElementById('endScreen').classList.remove('open');
+document.getElementById('hud').style.display='block';resetBall(true);say('Нажмите «УДАРИТЬ» для подачи!');
+};
+function toMenu(){active=false;inMenu=true;document.getElementById('hud').style.display='none';document.getElementById('endScreen').classList.remove('open');document.getElementById('mainMenu').style.display='flex';}
+document.getElementById('btnToMenu').onclick=toMenu;document.getElementById('btnBackMain').onclick=toMenu;
+document.getElementById('btnSwitchCam').onclick=()=>{
+const o=['first','third','second'];st.cameraMode=o[(o.indexOf(st.cameraMode)+1)%3];
+say('Камера: '+({first:'1-е лицо',third:'3-е лицо',second:'2-е лицо'}[st.cameraMode]));
 };
 
-document.getElementById('btn-start').onclick = () => {
-  if (nickInput.value.trim().length < 1) { nickInput.value = 'Ryuzaki 892'; state.nick = 'Ryuzaki 892'; saveState(); }
-  document.getElementById('main-menu').classList.add('hidden');
-  document.getElementById('hud').classList.remove('hidden');
-  document.getElementById('hud-player-name').textContent = state.nick;
-  document.getElementById('hud-target').textContent = config.targetScore;
-  scoreL = 0; scoreLight = 0;
-  document.getElementById('score-l').textContent = '0';
-  document.getElementById('score-light').textContent = '0';
-  endAnimation = null; gameActive = true;
-  startBGM(); resetRally(false);
-  if (!state.tutorialSeen) { gameActive = false; document.getElementById('tutorial-modal').classList.remove('hidden'); }
-};
+const bL=document.getElementById('btnLeft'),bR=document.getElementById('btnRight');
+bL.onpointerdown=()=>mL=true;bL.onpointerup=bL.onpointerleave=()=>mL=false;
+bR.onpointerdown=()=>mR=true;bR.onpointerup=bR.onpointerleave=()=>mR=false;
+document.getElementById('btnJump').onclick=()=>{if(pY<=0.01)pVy=6.2;};
+document.getElementById('btnHit').onclick=()=>tryHit(false);
+document.getElementById('btnLob').onclick=()=>tryHit(true);
 
-document.getElementById('btn-close-tut').onclick = () => {
-  state.tutorialSeen = true; saveState();
-  document.getElementById('tutorial-modal').classList.add('hidden');
-  gameActive = true;
-};
-
-function returnToMenu() {
-  gameActive = false; endAnimation = null;
-  document.getElementById('hud').classList.add('hidden');
-  document.getElementById('end-modal').classList.add('hidden');
-  document.getElementById('main-menu').classList.remove('hidden');
-  renderLeaderboard();
+function set1st(f){cL.head.visible=!f;cL.hair.visible=!f;cL.torso.visible=!f;}
+const clk=new THREE.Clock();
+function anim(){
+requestAnimationFrame(anim);
+const dt=Math.min(clk.getDelta(),0.05);
+if(rain.visible){const p=rain.geometry.attributes.position.array;for(let i=1;i<p.length;i+=3){p[i]-=18*dt;if(p[i]<0)p[i]=20;}rain.geometry.attributes.position.needsUpdate=true;}
+if(inMenu){
+cL.g.position.set(0,-0.35,8.5);cL.legL.rotation.x=1.2;cL.legR.rotation.x=1.2;set1st(false);
+const t=performance.now()*0.0005;camera.position.set(Math.sin(t)*3.2,2.2,12.2);camera.lookAt(0,1.1,7.5);
+}else if(active){
+cL.legL.rotation.x=0;cL.legR.rotation.x=0;
+if(mL)pX-=9.5*dt;if(mR)pX+=9.5*dt;pX=Math.max(-5.2,Math.min(5.2,pX));
+if(pY>0||pVy>0){pY+=pVy*dt;pVy-=16*dt;if(pY<=0){pY=0;pVy=0;}}
+cL.g.position.set(pX,pY,9.5);ring.position.set(pX,0.09,9.5);
+cL.rg.rotation.x=swT>0?(swT-=dt,-1.5):-0.4;
+const tx=ball.turn==='ai'?ball.x:0,as=6.2*Math.min(st.speedMult,1.45);
+if(Math.abs(tx-aiX)>0.1)aiX+=Math.sign(tx-aiX)*as*dt;aiX=Math.max(-5,Math.min(5,aiX));cLight.g.position.set(aiX,0,-9.5);
+if(ball.vz!==0){
+ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt;ball.vy-=11.5*st.speedMult*dt;
+if(ball.y<=0.18){ball.y=0.18;ball.vy=Math.abs(ball.vy)*0.72;}
+if(ball.turn==='ai'&&ball.z<=-9.2&&ball.z>=-10.8&&Math.abs(ball.x-aiX)<=2.4)aiHit(Math.random()<0.22);
+if(ball.z>13.5)pt(false);else if(ball.z<-13.5)pt(true);
+}else if(ball.turn==='player'){ball.x=pX+0.45;ball.y=1.45+pY;ball.z=9;}
+ballM.position.set(ball.x,ball.y,ball.z);
+if(st.cameraMode==='first'){set1st(true);camera.position.set(pX,1.95+pY,9.2);camera.lookAt(ball.x*0.35,1.1,-6);}
+else if(st.cameraMode==='third'){set1st(false);camera.position.set(pX*0.65,4.6,15.2);camera.lookAt(0,1,-2);}
+else{set1st(false);camera.position.set(aiX*0.5,4.4,-14.8);camera.lookAt(0,1,2);}
 }
-document.getElementById('btn-quit').onclick = returnToMenu;
-document.getElementById('btn-back-menu').onclick = returnToMenu;
-
-let weatherTick = 0;
-function animate() {
-  requestAnimationFrame(animate);
-  if (config.weather === 'dynamic') { weatherTick++; if (weatherTick % 600 === 0) rainPoints.visible = !rainPoints.visible; }
-  if (rainPoints.visible) {
-    const pos = rainGeo.attributes.position.array;
-    for (let i = 1; i < pos.length; i += 3) { pos[i] -= 0.28; if (pos[i] < 0) pos[i] = 15; }
-    rainGeo.attributes.position.needsUpdate = true;
-  }
-
-  if (!gameActive && !endAnimation) {
-    playerL.position.set(0, -0.35, 9.5);
-    camera.position.set(2.2, 2.3, 12.6);
-    camera.lookAt(0, 1.3, 9.5);
-  } else if (endAnimation) {
-    const targetChar = endAnimation === 'l_win' ? playerL : botLight;
-    targetChar.rotation.y += 0.03;
-    camera.position.set(targetChar.position.x + 2.5, 2.6, targetChar.position.z + (endAnimation === 'l_win' ? 3.5 : -3.5));
-    camera.lookAt(targetChar.position.x, 1.6, targetChar.position.z);
-  } else {
-    const baseY = state.equipped.l_skins === 'l_crouch' ? -0.35 : 0;
-    if (moveLeft) playerX = Math.max(-4.8, playerX - 0.16);
-    if (moveRight) playerX = Math.min(4.8, playerX + 0.16);
-    if (playerJumpY > 0 || playerVy > 0) {
-      playerJumpY += playerVy; playerVy -= 0.014;
-      if (playerJumpY <= 0) { playerJumpY = 0; playerVy = 0; }
-    }
-    playerL.position.set(playerX, baseY + playerJumpY, 9.5);
-    playerL.rotation.y = Math.PI;
-
-    const botTargetX = ballGoingToPlayer ? 0 : landingPos.x;
-    botX += (botTargetX - botX) * 0.075;
-    botLight.position.set(botX, 0, -9.5); botLight.rotation.y = 0;
-
-    ballPos.add(ballVel);
-    ballVel.y -= (ball.userData.gravity || 0.0065);
-    ball.position.copy(ballPos);
-
-    const hitBtn = document.getElementById('btn-hit');
-    const canHit = ballGoingToPlayer && Math.hypot(playerX - ballPos.x, 9.5 - ballPos.z) < 2.6;
-    hitBtn.classList.toggle('ready', canHit);
-
-    if (!ballGoingToPlayer && ballPos.z <= -9.2 && ballPos.y <= 2.2) {
-      if (Math.abs(botX - ballPos.x) < 1.8) { playTone(350, 'square', 0.09); launchBall(false, Math.random() < 0.2); }
-      else awardPoint(true);
-    } else if (ballPos.y < 0 || ballPos.z > 12.2 || ballPos.z < -12.2) {
-      awardPoint(!ballGoingToPlayer);
-    }
-
-    if (config.camMode === 0) { camera.position.set(playerX * 0.55, 5.2, 15.8); camera.lookAt(0, 1.0, -1.5); }
-    else if (config.camMode === 1) { camera.position.set(playerX * 0.8, 3.3, 12.2); camera.lookAt(playerX * 0.5, 1.4, -4); }
-    else { camera.position.set(playerX, baseY + playerJumpY + 2.55, 9.1); camera.lookAt(0, 1.5, -8); }
-  }
-  renderer.render(scene, camera);
+renderer.render(scene,camera);
 }
+window.onresize=()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);};
+save();updNickUI();updGfx();updVis();anim();};
+document.head.appendChild(_s);
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-saveState(); renderShop(); renderLeaderboard(); updateCharactersAppearance(); applyEnvironment(); applyGraphics(); animate();
 </script>
 </body>
 </html>
