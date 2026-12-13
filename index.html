@@ -1,526 +1,948 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Death Note: Tennis — L vs Light</title>
-<style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0d1117;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#f0f6fc}
-canvas{display:block;width:100%;height:100%}
-.btn{background:#21262d;border:1px solid #30363d;border-radius:8px;color:#f0f6fc;font-weight:600;padding:8px 11px;cursor:pointer;font-size:12px;transition:all .12s}
-.btn:active{transform:scale(.96)}
-.btn.active,.btn.primary{background:#238636;border-color:#2ea043;color:#fff}
-.btn.danger{background:#da3633;border-color:#f85149;color:#fff}
-.btn:disabled{background:#161b22;color:#484f58;border-color:#21262d;cursor:not-allowed}
-#mainMenu{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(13,17,23,.55);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:12px;z-index:20}
-.panel{background:rgba(22,27,34,.92);border:1px solid #30363d;border-radius:14px;padding:14px;width:100%;max-width:440px;margin-bottom:10px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-.title{font-size:18px;text-align:center;color:#58a6ff;margin:0 0 10px;letter-spacing:.5px}
-.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
-input.inp{background:#0d1117;border:1px solid #30363d;border-radius:8px;color:#fff;padding:8px 10px;font-size:13px;flex:1;min-width:110px;user-select:text;-webkit-user-select:text;outline:none}
-input.inp:focus{border-color:#58a6ff}
-.label{font-size:11px;color:#8b949e;margin:6px 0 4px;text-align:center;font-weight:600}
-.coins-badge{background:rgba(210,153,34,.15);border:1px solid rgba(210,153,34,.4);border-radius:8px;color:#e3b341;padding:6px 10px;font-weight:700;text-align:center;margin-bottom:8px;font-size:13px}
-.auth-box{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:9px;margin-bottom:9px}
-.modal{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(1,4,9,.85);backdrop-filter:blur(5px);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
-.list-card{display:flex;justify-content:space-between;align-items:center;background:#161b22;border:1px solid #30363d;border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:12px}
-.stat-box{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:9px;margin:4px 0;text-align:center}
-#gameHud{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;display:none;z-index:10}
-.hud-top{display:flex;justify-content:space-between;align-items:flex-start;padding:12px;pointer-events:auto}
-.scoreboard{background:rgba(13,17,23,.82);border:1px solid #30363d;border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700;text-align:center}
-.dialog-box{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:rgba(13,17,23,.88);border:1px solid #58a6ff;border-radius:20px;padding:6px 14px;font-size:12px;color:#79c0ff;text-align:center;max-width:85%;display:none}
-.controls-bottom{position:absolute;bottom:16px;left:0;width:100%;display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px;pointer-events:none}
-.move-pad{display:flex;gap:12px;pointer-events:auto}
-.action-pad{display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:auto}
-.ctrl-btn{width:66px;height:66px;font-size:22px;background:rgba(33,38,45,.85);border:1px solid #484f58;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.ctrl-btn.pressed{background:#238636;border-color:#3fb950;transform:scale(.94)}
-.hit-btn{width:106px;height:60px;font-size:15px;border-radius:14px;background:#da3633;border-color:#f85149;color:#fff;box-shadow:0 4px 14px rgba(218,54,51,.4)}
-.ability-btn{width:106px;height:40px;font-size:11px;border-radius:10px;background:#d29922;border-color:#e3b341;color:#0d1117;font-weight:800;display:none}
-#endScreen{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(1,4,9,.7);display:none;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:35px;z-index:25}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Death Note Tennis: New Year Edition</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #070d19; font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f0f2f5; }
+    #gameCanvas { display: block; width: 100%; height: 100%; }
+
+    .overlay {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 10;
+      background: radial-gradient(circle at center, rgba(10,18,34,0.42) 0%, rgba(5,9,18,0.88) 100%);
+      padding: 16px;
+    }
+    .hidden { display: none !important; }
+
+    .panel {
+      background: rgba(14, 21, 35, 0.94); border: 1px solid #334155;
+      border-radius: 16px; padding: 18px; width: 100%; max-width: 440px;
+      max-height: 88vh; overflow-y: auto; box-shadow: 0 12px 35px rgba(0,0,0,0.75);
+    }
+    h1 { font-size: 25px; text-align: center; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+    .subtitle { text-align: center; font-size: 13px; color: #93c5fd; margin-bottom: 14px; }
+
+    .btn {
+      width: 100%; padding: 12px 14px; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.15s;
+      background: #232b3a; color: #fff; border: 1px solid #39445a; margin-bottom: 8px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #3b82f6; }
+    .btn-primary:disabled { background: #1e2430; color: #64748b; border-color: #293242; cursor: not-allowed; }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); border-color: #f59e0b; }
+    .btn-green { background: linear-gradient(135deg, #059669, #047857); border-color: #10b981; }
+    .btn-red { background: linear-gradient(135deg, #dc2626, #991b1b); border-color: #ef4444; }
+    .btn-small { width: auto; padding: 7px 11px; font-size: 12px; margin-bottom: 0; }
+
+    .top-bar {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 15;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+    }
+    .badge {
+      pointer-events: auto; background: rgba(16, 22, 34, 0.9); border: 1px solid #38bdf8;
+      padding: 7px 12px; border-radius: 20px; font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    input[type="text"], select {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #3b465e;
+      background: #0f131c; color: #fff; font-size: 15px; margin-bottom: 10px; outline: none;
+    }
+    .row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .row > * { flex: 1; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      flex: 1; padding: 9px 6px; border-radius: 8px; border: 1px solid #334155;
+      background: #141923; color: #94a3b8; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
+
+    .card {
+      background: #131822; border: 1px solid #283244; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .card-info { flex: 1; min-width: 0; }
+    .card-title { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+    .card-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+    .section-box {
+      background: rgba(15, 20, 30, 0.78); border: 1px solid #263042;
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+    .score-board {
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(12, 18, 30, 0.92); border: 2px solid #38bdf8;
+      border-radius: 14px; padding: 7px 16px; text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.7); min-width: 230px;
+    }
+    .my-points-main { font-size: 18px; font-weight: 900; color: #38bdf8; letter-spacing: 0.5px; }
+    .match-sub-score { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+
+    .hud-top-actions {
+      position: fixed; top: 12px; right: 12px; display: flex; gap: 6px; pointer-events: auto;
+    }
+    .dialogue-box {
+      position: fixed; top: 74px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 20, 30, 0.88); border: 1px solid #475569;
+      padding: 6px 14px; border-radius: 20px; font-size: 13px; color: #e2e8f0;
+      max-width: 90vw; text-align: center; transition: opacity 0.3s;
+    }
+
+    .controls-left {
+      position: fixed; bottom: 22px; left: 18px; display: grid;
+      grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); gap: 6px; pointer-events: auto;
+    }
+    .controls-right {
+      position: fixed; bottom: 22px; right: 18px; display: flex; flex-direction: column; gap: 8px; pointer-events: auto;
+    }
+    .ctrl-btn {
+      background: rgba(30, 41, 59, 0.78); border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #fff; border-radius: 12px; font-weight: 800; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; touch-action: manipulation;
+    }
+    .ctrl-btn:active { background: rgba(59, 130, 246, 0.85); }
+    .action-btn { padding: 14px 18px; min-width: 96px; font-size: 14px; }
+    .msg-toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; border: 1px solid #38bdf8; color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 100;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6); text-align: center;
+    }
+  </style>
+  <script src="https://cloudflare.com"></script>
 </head>
 <body>
+
 <canvas id="gameCanvas"></canvas>
 
-<div id="mainMenu">
-  <div class="panel">
-    <h1 class="title">🎾 DEATH NOTE: TENNIS (L vs LIGHT)</h1>
-    <div class="coins-badge" id="menuCoins">Баланс: 100 монет (руб.)</div>
+<div id="menuTopBar" class="top-bar">
+  <div class="badge" onclick="openNickModal()" style="cursor:pointer;">
+    🎅 <span id="topNickDisplay">Игрок</span> ✏️
+  </div>
+  <div class="badge">
+    🪙 <span id="topCoinsDisplay">0</span> | 🏆 <span id="topWinsDisplay">0</span>
+  </div>
+</div>
 
-    <div class="auth-box">
-      <div id="guestAuthControls">
-        <div class="label" style="margin-top:0;color:#58a6ff;">📧 Регистрация / Вход по почте</div>
-        <div class="row">
-          <input type="email" id="menuEmail" class="inp" placeholder="Почта@mail.ru">
-          <input type="password" id="menuPass" class="inp" placeholder="Пароль (4+)">
-        </div>
+<!-- ГЛАВНОЕ МЕНЮ -->
+<div id="mainMenu" class="overlay">
+  <div class="panel" style="background: rgba(14, 21, 35, 0.82); backdrop-filter: blur(4px);">
+    <h1>🎄 Death Note Tennis</h1>
+    <div class="subtitle">Новогоднее издание 3.0 • L против Киры</div>
+
+    <div class="row">
+      <div>
+        <label>Очки до победы</label>
+        <select id="targetScoreSelect">
+          <option value="20">20 очков (+40 🪙)</option>
+          <option value="50">50 очков (+50 🪙)</option>
+          <option value="100">100 очков (+60 🪙)</option>
+          <option value="500">500 очков (+100 🪙)</option>
+          <option value="1000">1000 очков (+100 🪙)</option>
+        </select>
+      </div>
+      <div>
+        <label>Погода и корт</label>
+        <select id="weatherSelect" onchange="applyWeatherAndSnow()">
+          <option value="newyear">❄️ Новый год (Снег)</option>
+          <option value="night">🌙 Ночной Токио</option>
+          <option value="sunset">🌅 Закат</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Сила подачи</label>
+        <select id="powerSelect">
+          <option value="1.0">Обычная</option>
+          <option value="1.25">Быстрая</option>
+          <option value="1.5">Мощная (L-удар)</option>
+        </select>
+      </div>
+      <div>
+        <label>Новогодние колпаки</label>
+        <select id="santaHatSelect" onchange="toggleSantaHats()">
+          <option value="on">🎅 Включены</option>
+          <option value="off">Без колпаков</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="playBtn" class="btn btn-primary" onclick="startMatch()">❄️ ВЫЙТИ НА ЗИМНИЙ КОРТ</button>
+    <div id="nickLockHint" class="subtitle" style="color:#fbbf24; margin-bottom:8px;">
+      Сначала задайте свой никнейм (нажмите на имя сверху)
+    </div>
+
+    <div class="row">
+      <button class="btn" onclick="openFriendsModal()">👥 Друзья <span id="friendBadgeCount"></span></button>
+      <button class="btn btn-gold" onclick="openShopModal()">🛒 Магазин</button>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="openLeaderboardModal()">🏆 Лидеры</button>
+      <button class="btn" onclick="openTutorialModal()">📖 Обучение</button>
+    </div>
+  </div>
+</div>
+
+<!-- ОКНО СМЕНЫ НИКА -->
+<div id="nickModal" class="overlay hidden">
+  <div class="panel">
+    <h2 style="margin-bottom:8px;">Ваш никнейм</h2>
+    <div class="subtitle" id="nickCostInfo">Первая смена ника — бесплатно!</div>
+    <input type="text" id="nickInput" maxlength="18" placeholder="Введите ник..." />
+    <div class="subtitle" style="text-align:left; font-size:12px;">
+      • Пробелы автоматически заменяются на <b>_</b><br>
+      • Запрещены матерные слова<br>
+      • Ник сохраняется при всех будущих обновлениях
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" onclick="saveNickname()">Сохранить</button>
+      <button class="btn" onclick="closeModal('nickModal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- ОКНО ДРУЗЕЙ -->
+<div id="friendsModal" class="overlay hidden">
+  <div class="panel">
+    <h2 style="margin-bottom:10px; text-align:center;">👥 Друзья</h2>
+    <div class="tabs">
+      <button id="tabFriendsList" class="tab-btn active" onclick="switchFriendTab('list')">
+        Друзья (<span id="friendsTabCount">0</span>)
+      </button>
+      <button id="tabFriendsAdd" class="tab-btn" onclick="switchFriendTab('add')">
+        Добавить друга <span id="addTabBadge"></span>
+      </button>
+    </div>
+
+    <div id="friendsListSection">
+      <div id="friendsListContainer"></div>
+    </div>
+
+    <div id="friendsAddSection" class="hidden">
+      <div class="section-box">
+        <label>Введите ник игрока, чтобы кинуть заявку:</label>
         <div class="row" style="margin-bottom:0;">
-          <button class="btn primary" id="menuRegBtn" style="flex:1;">Регистрация</button>
-          <button class="btn" id="menuLoginBtn" style="flex:1;">Войти</button>
+          <input type="text" id="friendSearchInput" maxlength="18" placeholder="Ник друга..." style="margin-bottom:0;" />
+          <button class="btn btn-primary btn-small" onclick="sendFriendRequest()">Кинуть заявку</button>
         </div>
       </div>
-      <div id="loggedAuthControls" style="display:none;justify-content:space-between;align-items:center;">
-        <span style="font-size:12px;color:#3fb950;">📧 <b id="activeEmailLabel"></b></span>
-        <button class="btn danger" id="menuLogoutBtn" style="padding:4px 8px;font-size:11px;">Выйти</button>
+
+      <div class="section-box">
+        <label>📩 Входящие заявки (<span id="incomingInvitesCount">0</span>):</label>
+        <div id="incomingInvitesContainer"></div>
+      </div>
+
+      <div class="section-box">
+        <label>⏳ Отправленные заявки (<span id="sentInvitesCount">0</span>):</label>
+        <div id="sentInvitesContainer"></div>
       </div>
     </div>
 
-    <div class="row"><button id="startBtn" class="btn primary" style="width:100%;font-size:14px;padding:10px;" disabled>ВЫЙТИ НА КОРТ (Сначала введи ник)</button></div>
-
-    <div class="label">Никнейм игрока (без мата и пробелов)</div>
-    <div class="row">
-      <input type="text" id="nickInput" class="inp" placeholder="Введи_ник..." maxlength="18">
-      <button class="btn" id="saveNickBtn">Сохранить (0)</button>
-      <button class="btn" id="genNickBtn">🎲</button>
-    </div>
-
-    <div class="label">Уровень сложности Лайта Ягами (Круги на Лёгком и Среднем)</div>
-    <div class="row" id="diffGroup">
-      <button class="btn active" data-val="easy">Лёгкий</button>
-      <button class="btn" data-val="medium">Средний</button>
-      <button class="btn" data-val="high">Высокий</button>
-      <button class="btn" data-val="ultra">Ультравысокий</button>
-      <button class="btn" data-val="superhard">Суперсложный</button>
-      <button class="btn" data-val="impossible">Невозможный</button>
-    </div>
-
-    <div class="label">Играть до очков</div>
-    <div class="row" id="scoreGroup">
-      <button class="btn active" data-val="20">20 (+40)</button>
-      <button class="btn" data-val="50">50 (+50)</button>
-      <button class="btn" data-val="100">100 (+60)</button>
-      <button class="btn" data-val="500">500 (+100)</button>
-      <button class="btn" data-val="1000">1000 (+100)</button>
-    </div>
-
-    <div class="label">Погода</div>
-    <div class="row" id="weatherGroup">
-      <button class="btn active" data-val="clear">Ясно</button>
-      <button class="btn" data-val="rain">Дождь</button>
-      <button class="btn" data-val="night">Ночь</button>
-    </div>
-
-    <div class="row" style="margin-top:8px;">
-      <button class="btn" id="openMyProfileBtn" style="flex:1;">👤 Мой профиль</button>
-      <button class="btn" id="openFriendsBtn" style="flex:1;">👥 Друзья</button>
-    </div>
-    <div class="row">
-      <button class="btn" id="openShopBtn" style="flex:1;">🛒 Магазин (100%)</button>
-      <button class="btn" id="openLeaderBtn" style="flex:1;">🏆 Лидеры и Боты</button>
-    </div>
+    <button class="btn" onclick="closeModal('friendsModal')">Закрыть</button>
   </div>
 </div>
 
-<div id="profileModal" class="modal">
+<div id="shopModal" class="overlay hidden">
   <div class="panel">
-    <h2 class="title" id="profTitle">👤 ПРОФИЛЬ</h2>
-    <div class="stat-box">
-      <div style="font-size:16px;font-weight:bold;color:#e3b341;" id="profName">Игрок</div>
-      <div style="font-size:11px;color:#8b949e;margin-top:3px;" id="profRole">Игрок</div>
+    <h2 style="margin-bottom:4px; text-align:center;">🛒 Магазин Death Note</h2>
+    <div class="subtitle">Монеты: <b id="shopCoinsDisplay">0</b> 🪙</div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="renderShop('l', this)">L</button>
+      <button class="tab-btn" onclick="renderShop('light', this)">Лайт</button>
+      <button class="tab-btn" onclick="renderShop('gear', this)">Ракетки</button>
+      <button class="tab-btn" onclick="renderShop('court', this)">Корты</button>
     </div>
-    <div class="row">
-      <div class="stat-box" style="flex:1;"><div style="font-size:10px;color:#8b949e;">Побед всего</div><div style="font-size:18px;font-weight:bold;color:#3fb950;" id="profWins">0</div></div>
-      <div class="stat-box" style="flex:1;"><div style="font-size:10px;color:#8b949e;">Забито очков всего</div><div style="font-size:18px;font-weight:bold;color:#58a6ff;" id="profPoints">0</div></div>
-    </div>
-    <div id="profExtraInfo" style="font-size:11px;color:#c9d1d9;text-align:center;margin:6px 0;"></div>
-    <button class="btn" style="width:100%;margin-top:6px;" onclick="closeModals()">Закрыть</button>
+    <div id="shopItemsContainer"></div>
+    <button class="btn" onclick="closeModal('shopModal')">Закрыть</button>
   </div>
 </div>
 
-<div id="friendsModal" class="modal">
+<div id="leaderboardModal" class="overlay hidden">
   <div class="panel">
-    <h2 class="title">👥 ДРУЗЬЯ</h2>
-    <div class="row">
-      <input type="text" id="friendNickInput" class="inp" placeholder="Ник друга..." maxlength="18">
-      <button class="btn primary" id="addFriendBtn">Добавить</button>
-    </div>
-    <div id="friendsListContainer" style="max-height:230px;overflow-y:auto;"></div>
-    <button class="btn" style="width:100%;margin-top:6px;" onclick="closeModals()">Закрыть</button>
+    <h2 style="margin-bottom:10px; text-align:center;">🏆 Таблица лидеров</h2>
+    <div id="leaderboardContainer"></div>
+    <button class="btn" onclick="closeModal('leaderboardModal')">Закрыть</button>
   </div>
 </div>
 
-<div id="shopModal" class="modal">
+<div id="tutorialModal" class="overlay hidden">
   <div class="panel">
-    <h2 class="title">🛒 МАГАЗИН</h2>
-    <div class="coins-badge" id="shopCoins">Баланс: 100 монет</div>
-    <div class="row">
-      <button class="btn active" onclick="renderShopTab('abilities')">⚡ Суперспособности</button>
-      <button class="btn" onclick="renderShopTab('skinsL')">Скины L</button>
-      <button class="btn" onclick="renderShopTab('skinsLight')">Скины Лайта</button>
+    <h2 style="margin-bottom:6px; text-align:center;">🎄 Новогоднее обучение • 3.0</h2>
+    <div class="subtitle">Что нового в этом обновлении:</div>
+    <div class="section-box">
+      <div class="card-title">1. Новогодний зимний корт и снег</div>
+      <div class="card-sub">Вокруг корта стоят наряженные ёлки, падает снег, а на L и Лайте надеты красные колпаки Санты!</div>
     </div>
-    <div id="shopItemsContainer" style="margin-top:8px;"></div>
-    <button class="btn" style="width:100%;margin-top:8px;" onclick="closeModals()">Закрыть</button>
-  </div>
-</div>
-
-<div id="leaderModal" class="modal">
-  <div class="panel">
-    <h2 class="title">🏆 ЛИДЕРЫ И БОТЫ</h2>
-    <div style="font-size:10px;color:#8b949e;text-align:center;margin-bottom:6px;">Нажми на игрока или бота для просмотра профиля</div>
-    <div id="leaderList" style="max-height:230px;overflow-y:auto;"></div>
-    <button class="btn" style="width:100%;margin-top:8px;" onclick="closeModals()">Закрыть</button>
-  </div>
-</div>
-
-<div id="gameHud">
-  <div class="hud-top">
-    <button class="btn" id="exitMatchBtn">Меню</button>
-    <div class="scoreboard"><div id="scoreText">L: 0 — 0 :Лайт</div><div id="diffBadge" style="font-size:10px;color:#3fb950;">Сложность: Лёгкий</div></div>
-    <button class="btn" id="camBtn">Камера: 3-е</button>
-  </div>
-  <div class="dialog-box" id="dialogBox"></div>
-  <div class="controls-bottom">
-    <div class="move-pad"><div class="ctrl-btn" id="btnLeft">◀</div><div class="ctrl-btn" id="btnRight">▶</div></div>
-    <div class="action-pad">
-      <button class="btn ability-btn" id="useAbility100Btn">⚡ 100%</button>
-      <div style="display:flex;gap:8px;"><button class="btn" id="btnLob" style="height:60px;">Свеча ⬆</button><button class="btn hit-btn" id="btnHit">УДАРИТЬ</button></div>
+    <div class="section-box">
+      <div class="card-title">2. Кнопка Паузы во время матча</div>
+      <div class="card-sub">Нажмите «⏸ Пауза» сверху справа в игре, чтобы остановить матч, начать заново или выйти в меню.</div>
     </div>
+    <div class="section-box">
+      <div class="card-title">3. Счётчик очков и Друзья</div>
+      <div class="card-sub">Сверху отображаются набитые вами очки, а в разделе «Друзья» можно кидать и принимать заявки по нику.</div>
+    </div>
+    <button class="btn btn-primary" onclick="finishTutorial()">С Новым годом! В игру!</button>
   </div>
 </div>
 
-<div id="endScreen">
-  <div class="panel" style="text-align:center;">
-    <h2 class="title" id="endTitle">ПОБЕДА!</h2>
-    <p id="endQuote" style="color:#e3b341;font-size:14px;"></p>
-    <p id="endReward" style="color:#3fb950;font-weight:bold;font-size:13px;"></p>
-    <button class="btn primary" style="width:100%;" id="backToMenuBtn">В главное меню</button>
+<div id="pauseModal" class="overlay hidden" style="z-index: 30;">
+  <div class="panel" style="max-width: 340px; text-align: center;">
+    <h2 style="margin-bottom: 6px;">⏸ Пауза</h2>
+    <div class="subtitle">Матч приостановлен • Набито очков: <b id="pausePointsText">0</b></div>
+    <button class="btn btn-green" onclick="resumeMatch()">▶ Продолжить матч</button>
+    <button class="btn" onclick="restartMatchFromPause()">🔄 Начать матч заново</button>
+    <button class="btn btn-red" onclick="exitMatch()">🏠 Выйти в главное меню</button>
   </div>
 </div>
 
+<div id="hud" class="hidden">
+  <div class="score-board">
+    <div class="my-points-main">НАБИТО ОЧКОВ: <span id="hudMyPoints">0</span> / <span id="hudTargetPoints">20</span></div>
+    <div class="match-sub-score"><span id="hudNick">Вы</span>: <b id="hudScoreP1">0</b> — Кира: <b id="hudScoreP2">0</b></div>
+  </div>
+
+  <div class="hud-top-actions">
+    <button class="btn btn-small" onclick="toggleCamera()">🎥</button>
+    <button class="btn btn-gold btn-small" onclick="pauseMatch()">⏸ Пауза</button>
+  </div>
+
+  <div id="dialogueBox" class="dialogue-box">L: «С Новым годом, Кира. Вероятность моей победы — 96%...»</div>
+
+  <div class="controls-left">
+    <div></div>
+    <button class="ctrl-btn" ontouchstart="keys.up=true" ontouchend="keys.up=false" onmousedown="keys.up=true" onmouseup="keys.up=false">▲</button>
+    <div></div>
+    <button class="ctrl-btn" ontouchstart="keys.left=true" ontouchend="keys.left=false" onmousedown="keys.left=true" onmouseup="keys.left=false">◄</button>
+    <button class="ctrl-btn" ontouchstart="keys.down=true" ontouchend="keys.down=false" onmousedown="keys.down=true" onmouseup="keys.down=false">▼</button>
+    <button class="ctrl-btn" ontouchstart="keys.right=true" ontouchend="keys.right=false" onmousedown="keys.right=true" onmouseup="keys.right=false">►</button>
+  </div>
+
+  <div class="controls-right">
+    <button class="ctrl-btn action-btn" onclick="playerJump()">⬆️ Прыжок</button>
+    <button class="ctrl-btn action-btn" style="background:rgba(37,99,235,0.85);" onclick="playerHit('normal')">🎾 Удар</button>
+    <button class="ctrl-btn action-btn" style="background:rgba(217,119,6,0.85);" onclick="playerHit('lob')">🔥 Свеча</button>
+  </div>
+</div>
+
+<div id="toast" class="msg-toast hidden"></div>
 <script>
-const s=document.createElement("script");
-s.src=atob("aHR0cHM6Ly91bnBrZy5jb20vdGhyZWVAMC4xMjguMC9idWlsZC90aHJlZS5taW4uanM=");
-s.onload=()=>initGame();
-document.head.appendChild(s);
-function initGame(){
+const GAME_VERSION = '3.0';
+const STORAGE_KEY = 'death_note_tennis_profile_v1';
+const NICK_COSTS = new Array(0, 30, 40, 50, 100, 500);
 
-const defaultBots=[
-{id:"bot_light",name:"Лайт_Ягами (Бот)",wins:54,totalPoints:1420,role:"Главный соперник (ИИ)",skin:"Школьный Лайт"},
-{id:"bot_kira",name:"Kira_God (Бот)",wins:42,totalPoints:1150,role:"Бот-чемпион",skin:"Тетрадь Смерти"},
-{id:"bot_near",name:"Near_N (Бот)",wins:28,totalPoints:790,role:"Бот-детектив",skin:"Белый костюм"},
-{id:"bot_mello",name:"Mello_Choco (Бот)",wins:19,totalPoints:530,role:"Бот-игрок",skin:"Кожаная куртка"}
-];
-const starterFriends=[{name:"Ryuzaki_892",wins:15,totalPoints:410,skin:"Обычный L"},{name:"Misa_Amane",wins:9,totalPoints:265,skin:"L в кепке"}];
+ 
 
-function createDefaultSave(){return{coins:100,nick:"",nickChanges:0,wins:0,totalPoints:0,ownedSkinsL:["default"],equippedSkinL:"default",ownedSkinsLight:["default"],equippedSkinLight:"default",ability100Count:0,friends:JSON.parse(JSON.stringify(starterFriends))};}
 
-let usersDB=JSON.parse(localStorage.getItem("dn_mc_users_db"))||{};
-let currentEmail=localStorage.getItem("dn_mc_current_email")||null;
-let saveData=null;
+const BANNED_WORDS = ['хуй', 'пизд', 'ебат', 'бля', 'сука', 'мудак', 'гандон', 'pidor', 'fuck', 'bitch'];
 
-function loadProfile(){
-if(currentEmail&&usersDB[currentEmail]){
-saveData=usersDB[currentEmail].data;
-if(typeof saveData.totalPoints!=="number")saveData.totalPoints=0;
-if(!Array.isArray(saveData.friends))saveData.friends=JSON.parse(JSON.stringify(starterFriends));
-}else{
-currentEmail=null;localStorage.removeItem("dn_mc_current_email");
-saveData=JSON.parse(localStorage.getItem("dn_mc_guest_save"))||createDefaultSave();
+let profile = {
+  nickname: '',
+  nickChanges: 0,
+  coins: 100,
+  wins: 0,
+  seenTutorialVersion: '',
+  ownedItems: ['l_default', 'light_default', 'gear_default', 'court_newyear'],
+  equipped: { l: 'l_default', light: 'light_default', gear: 'gear_default', court: 'court_newyear' },
+  friends: ['Ryuzaki_L', 'Near_N'],
+  incomingInvites: ['Mello_M', 'Matsuda_T'],
+  sentInvites: []
+};
+
+function loadProfile() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      profile = { ...profile, ...parsed };
+      if (!Array.isArray(profile.friends)) profile.friends = ['Ryuzaki_L', 'Near_N'];
+      if (!Array.isArray(profile.incomingInvites)) profile.incomingInvites = ['Mello_M'];
+      if (!Array.isArray(profile.sentInvites)) profile.sentInvites = [];
+      if (!profile.ownedItems.includes('court_newyear')) profile.ownedItems.push('court_newyear');
+      profile.equipped.court = 'court_newyear';
+    }
+  } catch (e) {}
+  saveProfile();
 }
+
+function saveProfile() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (e) {}
+  updateUI();
 }
+
+function showToast(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+}
+
+function updateUI() {
+  const hasNick = profile.nickChanges > 0 && profile.nickname.trim().length > 0;
+  document.getElementById('topNickDisplay').textContent = hasNick ? profile.nickname : 'Задать ник';
+  document.getElementById('topCoinsDisplay').textContent = profile.coins;
+  document.getElementById('topWinsDisplay').textContent = profile.wins;
+  document.getElementById('shopCoinsDisplay').textContent = profile.coins;
+
+  const playBtn = document.getElementById('playBtn');
+  const lockHint = document.getElementById('nickLockHint');
+  if (hasNick) {
+    playBtn.disabled = false;
+    lockHint.classList.add('hidden');
+  } else {
+    playBtn.disabled = true;
+    lockHint.classList.remove('hidden');
+  }
+
+  const invCount = profile.incomingInvites.length;
+  document.getElementById('friendBadgeCount').textContent = invCount > 0 ? '(+' + invCount + ')' : '';
+  document.getElementById('addTabBadge').textContent = invCount > 0 ? '(' + invCount + ')' : '';
+  document.getElementById('friendsTabCount').textContent = profile.friends.length;
+  document.getElementById('incomingInvitesCount').textContent = invCount;
+  document.getElementById('sentInvitesCount').textContent = profile.sentInvites.length;
+}
+
+function sanitizeNick(raw) {
+  return raw.trim().replace(/\s+/g, '_').replace(/[^a-zA-Zа-яА-Я0-9_]/g, '').slice(0, 18);
+}
+
+function openNickModal() {
+  const cost = NICK_COSTS[Math.min(profile.nickChanges, NICK_COSTS.length - 1)];
+  document.getElementById('nickCostInfo').textContent = cost === 0
+    ? 'Первая установка ника — БЕСПЛАТНО!'
+    : 'Стоимость смены ника: ' + cost + ' 🪙';
+  document.getElementById('nickInput').value = profile.nickname || '';
+  document.getElementById('nickModal').classList.remove('hidden');
+}
+
+function saveNickname() {
+  const raw = document.getElementById('nickInput').value;
+  const clean = sanitizeNick(raw);
+  if (clean.length < 2) { showToast('Ник должен содержать минимум 2 символа!'); return; }
+  const lower = clean.toLowerCase();
+  if (BANNED_WORDS.some(w => lower.includes(w))) { showToast('Запрещено использовать матерные слова в нике!'); return; }
+  const cost = NICK_COSTS[Math.min(profile.nickChanges, NICK_COSTS.length - 1)];
+  if (profile.coins < cost) { showToast('Недостаточно монет! Нужно ' + cost + ' 🪙'); return; }
+  profile.coins -= cost;
+  profile.nickname = clean;
+  profile.nickChanges += 1;
+  saveProfile();
+  closeModal('nickModal');
+  showToast('Ник «' + clean + '» сохранён!');
+}
+
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function openFriendsModal() {
+  switchFriendTab('list');
+  renderFriendsData();
+  document.getElementById('friendsModal').classList.remove('hidden');
+}
+
+function switchFriendTab(tab) {
+  const isList = tab === 'list';
+  document.getElementById('tabFriendsList').classList.toggle('active', isList);
+  document.getElementById('tabFriendsAdd').classList.toggle('active', !isList);
+  document.getElementById('friendsListSection').classList.toggle('hidden', !isList);
+  document.getElementById('friendsAddSection').classList.toggle('hidden', isList);
+  renderFriendsData();
+}
+
+function renderFriendsData() {
+  const listEl = document.getElementById('friendsListContainer');
+  if (profile.friends.length === 0) {
+    listEl.innerHTML = '<div class="subtitle">У вас пока нет друзей. Откройте вкладку «Добавить друга»!</div>';
+  } else {
+    listEl.innerHTML = profile.friends.map(f =>
+      '<div class="card"><div class="card-info"><div class="card-title">🎅 ' + f + '</div>' +
+      '<div class="card-sub" style="color:#10b981;">● В списке друзей</div></div>' +
+      '<button class="btn btn-red btn-small" onclick="removeFriend(\'' + f + '\')">Удалить</button></div>'
+    ).join('');
+  }
+
+  const invEl = document.getElementById('incomingInvitesContainer');
+  if (profile.incomingInvites.length === 0) {
+    invEl.innerHTML = '<div class="card-sub">Входящих заявок нет</div>';
+  } else {
+    invEl.innerHTML = profile.incomingInvites.map(inv =>
+      '<div class="card" style="margin-bottom:6px;"><div class="card-info"><div class="card-title">👤 ' + inv + '</div>' +
+      '<div class="card-sub">Хочет добавить вас в друзья</div></div>' +
+      '<button class="btn btn-green btn-small" onclick="acceptInvite(\'' + inv + '\')">Принять</button>' +
+      '<button class="btn btn-red btn-small" onclick="declineInvite(\'' + inv + '\')">Отклонить</button></div>'
+    ).join('');
+  }
+
+  const sentEl = document.getElementById('sentInvitesContainer');
+  if (profile.sentInvites.length === 0) {
+    sentEl.innerHTML = '<div class="card-sub">Нет отправленных заявок</div>';
+  } else {
+    sentEl.innerHTML = profile.sentInvites.map(s =>
+      '<div class="card" style="margin-bottom:6px;"><div class="card-info"><div class="card-title">👤 ' + s + '</div>' +
+      '<div class="card-sub" style="color:#fbbf24;">Ожидает подтверждения...</div></div>' +
+      '<button class="btn btn-small" onclick="cancelSentInvite(\'' + s + '\')">Отменить</button></div>'
+    ).join('');
+  }
+}
+
+function sendFriendRequest() {
+  const input = document.getElementById('friendSearchInput');
+  const target = sanitizeNick(input.value);
+  if (target.length < 2) { showToast('Введите ник игрока (минимум 2 символа)!'); return; }
+  if (target === profile.nickname) { showToast('Нельзя кинуть заявку самому себе!'); return; }
+  if (profile.friends.includes(target)) { showToast(target + ' уже у вас в разделе «Друзья»!'); return; }
+  if (profile.sentInvites.includes(target)) { showToast('Вы уже кинули заявку игроку ' + target + '!'); return; }
+  if (profile.incomingInvites.includes(target)) { acceptInvite(target); input.value = ''; return; }
+
+  profile.sentInvites.push(target);
+  input.value = '';
+  saveProfile();
+  renderFriendsData();
+  showToast('Заявка в друзья отправлена игроку ' + target + '!');
+
+  setTimeout(() => {
+    if (profile.sentInvites.includes(target)) {
+      profile.sentInvites = profile.sentInvites.filter(x => x !== target);
+      if (!profile.friends.includes(target)) profile.friends.push(target);
+      saveProfile();
+      renderFriendsData();
+      showToast('🎉 ' + target + ' принял вашу заявку и появился в разделе «Друзья»!');
+    }
+  }, 3000);
+}
+
+function acceptInvite(name) {
+  profile.incomingInvites = profile.incomingInvites.filter(x => x !== name);
+  if (!profile.friends.includes(name)) profile.friends.push(name);
+  saveProfile();
+  renderFriendsData();
+  showToast('Вы приняли заявку! ' + name + ' теперь в разделе «Друзья».');
+}
+
+function declineInvite(name) {
+  profile.incomingInvites = profile.incomingInvites.filter(x => x !== name);
+  saveProfile();
+  renderFriendsData();
+  showToast('Заявка от ' + name + ' отклонена.');
+}
+
+function cancelSentInvite(name) {
+  profile.sentInvites = profile.sentInvites.filter(x => x !== name);
+  saveProfile();
+  renderFriendsData();
+  showToast('Заявка игроку ' + name + ' отменена.');
+}
+
+function removeFriend(name) {
+  profile.friends = profile.friends.filter(x => x !== name);
+  saveProfile();
+  renderFriendsData();
+  showToast('Игрок ' + name + ' удалён из друзей');
+}
+
+const SHOP_CATALOG = {
+  l: [
+    { id: 'l_default', name: 'Классический L', desc: 'Белая кофта и колпак Санты', price: 0, color: 0x3b82f6 },
+    { id: 'l_detective', name: 'L: Детектив Ватари', desc: 'Тёмный плащ следователя', price: 80, color: 0x1e293b },
+    { id: 'l_santa', name: 'L: Новогодний Санта', desc: 'Праздничный красный костюм', price: 150, color: 0xdc2626 }
+  ],
+  light: [
+    { id: 'light_default', name: 'Лайт Ягами (Школа)', desc: 'Стандартная форма', price: 0, color: 0xd97706 },
+    { id: 'light_kira', name: 'Кира (Бог нового мира)', desc: 'Красная аура Тетради Смерти', price: 120, color: 0xdc2626 }
+  ],
+  gear: [
+    { id: 'gear_default', name: 'Стандартная ракетка', desc: 'Обычный жёлтый мяч', price: 0, ballColor: 0xfacc15 },
+    { id: 'gear_snowball', name: 'Ледяная ракетка', desc: 'Снежный светящийся мяч', price: 90, ballColor: 0xe0f2fe },
+    { id: 'gear_shinigami', name: 'Ракетка Рюка', desc: 'Яблочно-красный мяч', price: 150, ballColor: 0xef4444 }
+  ],
+  court: [
+    { id: 'court_newyear', name: '❄️ Зимний снежный корт', desc: 'Ледяное покрытие, сугробы и ёлки', price: 0, floorColor: 0x38bdf8 },
+    { id: 'court_default', name: 'Штаб-квартира L', desc: 'Синий неоновый корт', price: 0, floorColor: 0x1e3a8a },
+    { id: 'court_shinigami', name: 'Мир Синигами', desc: 'Мрачный пепельный корт', price: 140, floorColor: 0x3f3f46 }
+  ]
+};
+
+function openShopModal() {
+  document.getElementById('shopModal').classList.remove('hidden');
+  renderShop('l', document.querySelector('#shopModal .tab-btn'));
+}
+
+function renderShop(cat, btnEl) {
+  document.querySelectorAll('#shopModal .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  const container = document.getElementById('shopItemsContainer');
+  container.innerHTML = SHOP_CATALOG[cat].map(item => {
+    const owned = profile.ownedItems.includes(item.id);
+    const equipped = profile.equipped[cat] === item.id;
+    let btnHtml = equipped
+      ? '<button class="btn btn-green btn-small" disabled>Надето</button>'
+      : (owned
+        ? '<button class="btn btn-primary btn-small" onclick="equipItem(\'' + cat + '\',\'' + item.id + '\')">Выбрать</button>'
+        : '<button class="btn btn-gold btn-small" onclick="buyItem(\'' + cat + '\',\'' + item.id + '\',' + item.price + ')">' + item.price + ' 🪙</button>');
+    return '<div class="card"><div class="card-info"><div class="card-title">' + item.name + '</div><div class="card-sub">' + item.desc + '</div></div>' + btnHtml + '</div>';
+  }).join('');
+}
+
+function buyItem(cat, id, price) {
+  if (profile.coins < price) { showToast('Недостаточно монет!'); return; }
+  profile.coins -= price;
+  profile.ownedItems.push(id);
+  profile.equipped[cat] = id;
+  saveProfile();
+  applyVisualEquipment();
+  renderShop(cat);
+  showToast('Покупка успешна!');
+}
+
+function equipItem(cat, id) {
+  profile.equipped[cat] = id;
+  saveProfile();
+  applyVisualEquipment();
+  renderShop(cat);
+}
+
+function openLeaderboardModal() {
+  const bots = [
+    { name: 'Ryuzaki_L', wins: 42 },
+    { name: 'Kira_Light', wins: 35 },
+    { name: 'Near_N', wins: 21 },
+    { name: 'Mello_M', wins: 15 },
+    { name: profile.nickname || 'Вы', wins: profile.wins, isMe: true }
+  ].sort((a, b) => b.wins - a.wins);
+
+  document.getElementById('leaderboardContainer').innerHTML = bots.map((p, idx) =>
+    '<div class="card" style="' + (p.isMe ? 'border-color:#38bdf8;' : '') + '"><div class="card-info"><div class="card-title">#' + (idx + 1) + ' ' + p.name + (p.isMe ? ' (Вы)' : '') + '</div></div><div style="font-weight:800; color:#fbbf24;">🏆 ' + p.wins + '</div></div>'
+  ).join('');
+  document.getElementById('leaderboardModal').classList.remove('hidden');
+}
+
+function checkTutorialOnLaunch() {
+  if (profile.seenTutorialVersion !== GAME_VERSION) document.getElementById('tutorialModal').classList.remove('hidden');
+}
+function openTutorialModal() { document.getElementById('tutorialModal').classList.remove('hidden'); }
+function finishTutorial() { profile.seenTutorialVersion = GAME_VERSION; saveProfile(); closeModal('tutorialModal'); }
+
+const canvas = document.getElementById('gameCanvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b172a);
+scene.fog = new THREE.FogExp2(0x0b172a, 0.02);
+
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 120);
+scene.add(new THREE.AmbientLight(0xe0f2fe, 0.78));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+dirLight.position.set(8, 18, 10);
+scene.add(dirLight);
+
+const snowGround = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 }));
+snowGround.rotation.x = -Math.PI / 2;
+snowGround.position.y = -0.41;
+scene.add(snowGround);
+
+const courtMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.45 });
+const courtMesh = new THREE.Mesh(new THREE.BoxGeometry(12, 0.4, 24), courtMat);
+courtMesh.position.y = -0.2;
+scene.add(courtMesh);
+
+const snowBankMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+const leftBank = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 24.6), snowBankMat);
+leftBank.position.set(-6.2, 0.02, 0);
+scene.add(leftBank);
+const rightBank = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 24.6), snowBankMat);
+rightBank.position.set(6.2, 0.02, 0);
+scene.add(rightBank);
+
+const borderLines = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 23.6), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true }));
+borderLines.rotation.x = -Math.PI / 2;
+borderLines.position.y = 0.01;
+scene.add(borderLines);
+
+const netMesh = new THREE.Mesh(new THREE.BoxGeometry(12.2, 1.1, 0.12), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
+netMesh.position.set(0, 0.55, 0);
+scene.add(netMesh);
+
+function createChristmasTree(x, z) {
+  const tree = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.8, 8), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+  trunk.position.y = 0.4;
+  tree.add(trunk);
+  const leavesMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+  const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.8, 8), leavesMat); c1.position.y = 1.5; tree.add(c1);
+  const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.0, 1.5, 8), leavesMat); c2.position.y = 2.5; tree.add(c2);
+  const c3 = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.2, 8), leavesMat); c3.position.y = 3.4; tree.add(c3);
+  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+  star.position.y = 4.1; tree.add(star);
+  const colors = [0xef4444, 0xfacc15, 0x38bdf8, 0xf472b6];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: colors[i % 4] }));
+    bulb.position.set(Math.cos(a) * 0.85, 1.3 + (i % 3) * 0.7, Math.sin(a) * 0.85);
+    tree.add(bulb);
+  }
+  tree.position.set(x, -0.4, z);
+  scene.add(tree);
+}
+createChristmasTree(-8.5, -10); createChristmasTree(8.5, -10);
+createChristmasTree(-8.5, 0); createChristmasTree(8.5, 0);
+createChristmasTree(-8.5, 10); createChristmasTree(8.5, 10);
+
+const snowCount = 300;
+const snowGeo = new THREE.BufferGeometry();
+const snowPositions = new Float32Array(snowCount * 3);
+for (let i = 0; i < snowCount; i++) {
+  snowPositions[i * 3] = (Math.random() - 0.5) * 34;
+  snowPositions[i * 3 + 1] = Math.random() * 18;
+  snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 38;
+}
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+const snowParticles = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.18, transparent: true, opacity: 0.9 }));
+scene.add(snowParticles);
+
+function createCharacter(shirtColor, hairColor) {
+  const group = new THREE.Group();
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.1, 0.5), new THREE.MeshStandardMaterial({ color: shirtColor }));
+  torso.position.y = 1.15; group.add(torso);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.65), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+  head.position.y = 2.05; group.add(head);
+  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.35, 0.72), new THREE.MeshStandardMaterial({ color: hairColor }));
+  hair.position.y = 2.32; group.add(hair);
+
+  const santaHat = new THREE.Group();
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.14, 14), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  santaHat.add(brim);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.75, 14), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+  cone.position.set(0, 0.4, -0.05); cone.rotation.x = -0.22; santaHat.add(cone);
+  const pompom = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  pompom.position.set(0, 0.76, -0.14); santaHat.add(pompom);
+  santaHat.position.y = 2.52; group.add(santaHat);
+
+  const racket = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.08, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+  racket.rotation.x = Math.PI / 2; racket.position.set(0.75, 1.2, -0.3); group.add(racket);
+
+  group.userData = { torso, head, hair, santaHat, racket };
+  return group;
+}
+
+const playerL = createCharacter(0x3b82f6, 0x0f172a);
+playerL.position.set(0, 0, 9.5); scene.add(playerL);
+const botLight = createCharacter(0xd97706, 0x78350f);
+botLight.position.set(0, 0, -9.5); scene.add(botLight);
+
+const ballMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e });
+const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), ballMat);
+scene.add(ballMesh);
+
+function toggleSantaHats() {
+  const show = document.getElementById('santaHatSelect').value === 'on';
+  playerL.userData.santaHat.visible = show;
+  botLight.userData.santaHat.visible = show;
+}
+
+function applyWeatherAndSnow() {
+  const weather = document.getElementById('weatherSelect').value;
+  if (weather === 'newyear') {
+    scene.background.setHex(0x0b172a); scene.fog.color.setHex(0x0b172a);
+    snowParticles.visible = true; courtMat.color.setHex(0x38bdf8);
+  } else if (weather === 'sunset') {
+    scene.background.setHex(0x2e1028); scene.fog.color.setHex(0x2e1028);
+    snowParticles.visible = false;
+  } else {
+    scene.background.setHex(0x090d16); scene.fog.color.setHex(0x090d16);
+    snowParticles.visible = false;
+  }
+}
+
+function applyVisualEquipment() {
+  const lItem = SHOP_CATALOG.l.find(x => x.id === profile.equipped.l) || SHOP_CATALOG.l[0];
+  playerL.userData.torso.material.color.setHex(lItem.color);
+  const lightItem = SHOP_CATALOG.light.find(x => x.id === profile.equipped.light) || SHOP_CATALOG.light[0];
+  botLight.userData.torso.material.color.setHex(lightItem.color);
+  const gearItem = SHOP_CATALOG.gear.find(x => x.id === profile.equipped.gear) || SHOP_CATALOG.gear[0];
+  ballMat.color.setHex(gearItem.ballColor);
+  const courtItem = SHOP_CATALOG.court.find(x => x.id === profile.equipped.court) || SHOP_CATALOG.court[0];
+  courtMat.color.setHex(courtItem.floorColor);
+}
+
+let inMatch = false, isPaused = false, firstPerson = false, targetScore = 20, scoreP1 = 0, scoreP2 = 0, playerVelY = 0;
+let ballPos = new THREE.Vector3(0, 1.5, 8), ballVel = new THREE.Vector3(0, 0.1, -0.22);
+const keys = { up: false, down: false, left: false, right: false };
+
+function setCrouchPose(crouching) {
+  if (crouching) {
+    playerL.userData.torso.position.y = 0.65; playerL.userData.torso.rotation.x = 0.35;
+    playerL.userData.head.position.y = 1.35; playerL.userData.hair.position.y = 1.62;
+    playerL.userData.santaHat.position.y = 1.82; playerL.userData.racket.visible = false;
+  } else {
+    playerL.userData.torso.position.y = 1.15; playerL.userData.torso.rotation.x = 0;
+    playerL.userData.head.position.y = 2.05; playerL.userData.hair.position.y = 2.32;
+    playerL.userData.santaHat.position.y = 2.52; playerL.userData.racket.visible = true;
+  }
+}
+
+function updateMatchScoreHUD() {
+  document.getElementById('hudMyPoints').textContent = scoreP1;
+  document.getElementById('hudTargetPoints').textContent = targetScore;
+  document.getElementById('hudScoreP1').textContent = scoreP1;
+  document.getElementById('hudScoreP2').textContent = scoreP2;
+  document.getElementById('hudNick').textContent = profile.nickname || 'L';
+}
+
+function startMatch() {
+  targetScore = parseInt(document.getElementById('targetScoreSelect').value, 10);
+  applyWeatherAndSnow(); toggleSantaHats();
+  scoreP1 = 0; scoreP2 = 0; inMatch = true; isPaused = false; firstPerson = false;
+  setCrouchPose(false);
+  playerL.position.set(0, 0, 9.5); botLight.position.set(0, 0, -9.5);
+  resetBall(true); updateMatchScoreHUD();
+  document.getElementById('pauseModal').classList.add('hidden');
+  document.getElementById('mainMenu').classList.add('hidden');
+  document.getElementById('menuTopBar').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+}
+
+function pauseMatch() {
+  if (!inMatch) return;
+  isPaused = true;
+  keys.up = keys.down = keys.left = keys.right = false;
+  document.getElementById('pausePointsText').textContent = scoreP1 + ' / ' + targetScore;
+  document.getElementById('pauseModal').classList.remove('hidden');
+}
+function resumeMatch() { isPaused = false; document.getElementById('pauseModal').classList.add('hidden'); }
+function restartMatchFromPause() { document.getElementById('pauseModal').classList.add('hidden'); startMatch(); }
+
+function resetBall(toBot) {
+  ballPos.set(playerL.position.x, 1.5, 8.2);
+  const power = parseFloat(document.getElementById('powerSelect').value);
+  ballVel.set((Math.random() - 0.5) * 0.08, 0.14, (toBot ? -0.24 : 0.24) * power);
+}
+
+function playerJump() { if (!inMatch || isPaused) return; if (playerL.position.y <= 0.05) playerVelY = 0.22; }
+
+function playerHit(type) {
+  if (!inMatch || isPaused) return;
+  if (playerL.position.distanceTo(ballPos) < 3.4) {
+    const power = parseFloat(document.getElementById('powerSelect').value);
+    const aimX = (Math.random() - 0.5) * 0.16;
+    if (type === 'lob') {
+      ballVel.set(aimX, 0.28, -0.21 * power);
+      setDialogue('L: «Новогодняя свеча! Попробуй достать, Кира.»');
+    } else {
+      ballVel.set(aimX, 0.14, -0.29 * power);
+      setDialogue('L: «Мой ход!»');
+    }
+  }
+}
+
+function toggleCamera() { if (!isPaused) { firstPerson = !firstPerson; showToast(firstPerson ? 'Камера: От 1-го лица' : 'Камера: От 3-го лица'); } }
+function setDialogue(text) { document.getElementById('dialogueBox').textContent = text; }
+
+function exitMatch() {
+  inMatch = false; isPaused = false; setCrouchPose(true);
+  document.getElementById('pauseModal').classList.add('hidden');
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('mainMenu').classList.remove('hidden');
+  document.getElementById('menuTopBar').classList.remove('hidden');
+}
+
+function checkMatchEnd() {
+  if (scoreP1 >= targetScore) {
+    const rewards = { 20: 40, 50: 50, 100: 60, 500: 100, 1000: 100 };
+    const reward = rewards[targetScore] || 40;
+    profile.coins += reward; profile.wins += 1; saveProfile(); exitMatch();
+    showToast('🎄 ПОБЕДА! Вы набили ' + scoreP1 + ' очков и получили +' + reward + ' 🪙!');
+  } else if (scoreP2 >= targetScore) {
+    exitMatch();
+    showToast('Кира победил (' + scoreP1 + ' : ' + scoreP2 + '). Попробуйте реванш!');
+  }
+}
+
+let menuAngle = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  if (snowParticles.visible && !isPaused) {
+    const pos = snowParticles.geometry.attributes.position.array;
+    for (let i = 0; i < snowCount; i++) {
+      pos[i * 3 + 1] -= 0.045;
+      pos[i * 3] += Math.sin(Date.now() * 0.001 + i) * 0.006;
+      if (pos[i * 3 + 1] < -0.3) pos[i * 3 + 1] = 17;
+    }
+    snowParticles.geometry.attributes.position.needsUpdate = true;
+  }
+
+  if (!inMatch) {
+    menuAngle += 0.005;
+    playerL.position.set(0, 0, 2); ballMesh.position.set(0.8, 0.25, 2.5);
+    camera.position.set(Math.sin(menuAngle) * 4.2, 2.2, 2 + Math.cos(menuAngle) * 4.2);
+    camera.lookAt(0, 1.1, 2);
+  } else if (!isPaused) {
+    const speed = 0.16;
+    if (keys.left) playerL.position.x = Math.max(-5.2, playerL.position.x - speed);
+    if (keys.right) playerL.position.x = Math.min(5.2, playerL.position.x + speed);
+    if (keys.up) playerL.position.z = Math.max(1.2, playerL.position.z - speed);
+    if (keys.down) playerL.position.z = Math.min(11.2, playerL.position.z + speed);
+
+    playerL.position.y += playerVelY;
+    if (playerL.position.y > 0) playerVelY -= 0.012;
+    else { playerL.position.y = 0; playerVelY = 0; }
+
+    ballPos.add(ballVel); ballVel.y -= 0.0065;
+    if (ballPos.y <= 0.24) { ballPos.y = 0.24; ballVel.y = Math.abs(ballVel.y) * 0.82; }
+
+    botLight.position.x += (ballPos.x - botLight.position.x) * 0.085;
+    botLight.position.x = Math.max(-5.2, Math.min(5.2, botLight.position.x));
+
+    if (ballPos.z < -8.2 && ballVel.z < 0 && Math.abs(botLight.position.x - ballPos.x) < 2.2) {
+      ballVel.z = Math.abs(ballVel.z); ballVel.y = 0.16; ballVel.x = (Math.random() - 0.5) * 0.16;
+      setDialogue('Лайт: «Даже в Новый год я стану богом нового мира!»');
+    }
+
+    if (ballPos.z < -12.5) {
+      scoreP1 += 1; updateMatchScoreHUD();
+      setDialogue('L: «+1 очко! Уже набито: ' + scoreP1 + ' из ' + targetScore + '.»');
+      checkMatchEnd(); if (inMatch) resetBall(true);
+    } else if (ballPos.z > 12.5) {
+      scoreP2 += 1; updateMatchScoreHUD();
+      setDialogue('Лайт: «Этот новогодний мяч мой!»');
+      checkMatchEnd(); if (inMatch) resetBall(true);
+    }
+
+    ballMesh.position.copy(ballPos);
+    if (firstPerson) {
+      camera.position.set(playerL.position.x, playerL.position.y + 2.1, playerL.position.z - 0.3);
+      camera.lookAt(ballPos.x, Math.max(0.8, ballPos.y), -6);
+    } else {
+      camera.position.set(playerL.position.x * 0.5, 6.2, 15.5);
+      camera.lookAt(0, 1.0, 0);
+    }
+  }
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
 loadProfile();
-
-function saveGame(){
-if(currentEmail&&usersDB[currentEmail]){usersDB[currentEmail].data=saveData;localStorage.setItem("dn_mc_users_db",JSON.stringify(usersDB));}
-else{localStorage.setItem("dn_mc_guest_save",JSON.stringify(saveData));}
-updateCoinsUI();updateAuthMenuUI();
-}
-
-function updateAuthMenuUI(){
-const g=document.getElementById("guestAuthControls"),l=document.getElementById("loggedAuthControls");
-if(currentEmail){g.style.display="none";l.style.display="flex";document.getElementById("activeEmailLabel").textContent=currentEmail;}
-else{g.style.display="block";l.style.display="none";}
-}
-
-document.getElementById("menuRegBtn").onclick=()=>{
-const e=document.getElementById("menuEmail").value.trim().toLowerCase(),p=document.getElementById("menuPass").value.trim();
-if(!e.includes("@")||!e.includes("."))return alert("Введи правильную почту!");
-if(p.length<4)return alert("Пароль минимум 4 символа!");
-if(usersDB[e])return alert("Почта уже занята! Нажми «Войти».");
-usersDB[e]={password:p,data:JSON.parse(JSON.stringify(saveData))};
-currentEmail=e;localStorage.setItem("dn_mc_current_email",e);saveGame();alert("Регистрация по почте успешна!");
-};
-
-document.getElementById("menuLoginBtn").onclick=()=>{
-const e=document.getElementById("menuEmail").value.trim().toLowerCase(),p=document.getElementById("menuPass").value.trim();
-if(!usersDB[e])return alert("Аккаунт не найден!");
-if(usersDB[e].password!==p)return alert("Неверный пароль!");
-currentEmail=e;localStorage.setItem("dn_mc_current_email",e);
-loadProfile();updateCoinsUI();updateNickUI();updateCharacterAppearances();updateAuthMenuUI();alert("Вход выполнен!");
-};
-
-document.getElementById("menuLogoutBtn").onclick=()=>{
-currentEmail=null;localStorage.removeItem("dn_mc_current_email");
-loadProfile();updateCoinsUI();updateNickUI();updateCharacterAppearances();updateAuthMenuUI();
-};
-
-window.openProfileModal=(name,role,wins,pts,extra)=>{
-document.getElementById("profName").textContent=name;
-document.getElementById("profRole").textContent=role;
-document.getElementById("profWins").textContent=wins;
-document.getElementById("profPoints").textContent=pts;
-document.getElementById("profExtraInfo").textContent=extra||"";
-document.getElementById("profileModal").style.display="flex";
-};
-
-document.getElementById("openMyProfileBtn").onclick=()=>{
-openProfileModal(saveData.nick||"Без_ника","Ваш профиль (L)",saveData.wins,saveData.totalPoints,currentEmail?`Почта: ${currentEmail}`:"Гость");
-};
-
-function renderFriendsList(){
-const box=document.getElementById("friendsListContainer");
-if(!saveData.friends.length){box.innerHTML='<div style="text-align:center;color:#8b949e;font-size:12px;">Список друзей пуст</div>';return;}
-box.innerHTML=saveData.friends.map((f,i)=>`<div class="list-card"><div style="flex:1;cursor:pointer;" onclick="openFriendProfile(${i})"><div style="font-weight:bold;color:#3fb950;">👤 ${f.name}</div><div style="font-size:11px;color:#c9d1d9;">Побед: ${f.wins} | Очков всего: ${f.totalPoints}</div></div><div style="display:flex;gap:4px;"><button class="btn" style="padding:4px 7px;font-size:10px;" onclick="openFriendProfile(${i})">Профиль</button><button class="btn danger" style="padding:4px 7px;font-size:10px;" onclick="removeFriend(${i})">✕</button></div></div>`).join("");
-}
-window.openFriendProfile=i=>{const f=saveData.friends[i];if(f)openProfileModal(f.name,"Ваш друг",f.wins,f.totalPoints,`Скин: ${f.skin||"Обычный L"}`);};
-window.removeFriend=i=>{saveData.friends.splice(i,1);saveGame();renderFriendsList();};
-document.getElementById("openFriendsBtn").onclick=()=>{renderFriendsList();document.getElementById("friendsModal").style.display="flex";};
-document.getElementById("addFriendBtn").onclick=()=>{
-const inp=document.getElementById("friendNickInput"),name=inp.value.trim().replace(/\s+/g,"_");
-if(!name)return alert("Введи ник друга!");
-if(saveData.friends.some(f=>f.name.toLowerCase()===name.toLowerCase()))return alert("Уже в друзьях!");
-let found=null;Object.values(usersDB).forEach(u=>{if(u.data&&u.data.nick&&u.data.nick.toLowerCase()===name.toLowerCase())found=u.data;});
-saveData.friends.push(found?{name:found.nick,wins:found.wins||0,totalPoints:found.totalPoints||0,skin:found.equippedSkinL}:{name,wins:Math.floor(Math.random()*12)+1,totalPoints:Math.floor(Math.random()*300)+40,skin:"Обычный L"});
-inp.value="";saveGame();renderFriendsList();
-};
-let settings={difficulty:"easy",targetScore:20,weather:"clear"};
-const diffConfigs={
-easy:{name:"Лёгкий",ballSpeed:13,aiSpeed:6,aiError:1.8,showCircle:true},
-medium:{name:"Средний",ballSpeed:16,aiSpeed:9,aiError:1.2,showCircle:true},
-high:{name:"Высокий",ballSpeed:20,aiSpeed:12,aiError:0.7,showCircle:false},
-ultra:{name:"Ультравысокий",ballSpeed:24,aiSpeed:15,aiError:0.4,showCircle:false},
-superhard:{name:"Суперсложный",ballSpeed:29,aiSpeed:19,aiError:0.15,showCircle:false},
-impossible:{name:"Невозможный",ballSpeed:35,aiSpeed:25,aiError:0.0,showCircle:false}
-};
-
-const keys={left:false,right:false};
-function bindSmooth(el,dir){
-const p=e=>{e.preventDefault();keys[dir]=true;el.classList.add("pressed");};
-const r=e=>{e.preventDefault();keys[dir]=false;el.classList.remove("pressed");};
-el.addEventListener("pointerdown",p);el.addEventListener("pointerup",r);el.addEventListener("pointerleave",r);el.addEventListener("pointercancel",r);
-}
-bindSmooth(document.getElementById("btnLeft"),"left");bindSmooth(document.getElementById("btnRight"),"right");
-window.addEventListener("keydown",e=>{if(document.activeElement.tagName==="INPUT")return;if(e.code==="ArrowLeft"||e.code==="KeyA")keys.left=true;if(e.code==="ArrowRight"||e.code==="KeyD")keys.right=true;if(e.code==="Space")attemptHit(false);});
-window.addEventListener("keyup",e=>{if(e.code==="ArrowLeft"||e.code==="KeyA")keys.left=false;if(e.code==="ArrowRight"||e.code==="KeyD")keys.right=false;});
-window.addEventListener("blur",()=>{keys.left=false;keys.right=false;});
-
-const badWords=["хуй","пизд","бля","еба","сук","нах","мраз","гандон","шлюх"];
-const nickInput=document.getElementById("nickInput"),saveNickBtn=document.getElementById("saveNickBtn"),startBtn=document.getElementById("startBtn");
-function getNickCost(){return saveData.nickChanges===0?0:50;}
-function updateNickUI(){
-if(saveData.nick){nickInput.value=saveData.nick;startBtn.disabled=false;startBtn.textContent="ВЫЙТИ НА КОРТ";}
-else{nickInput.value="";startBtn.disabled=true;startBtn.textContent="ВЫЙТИ НА КОРТ (Введи ник)";}
-const cost=getNickCost();saveNickBtn.textContent=cost===0?"Сохранить (0)":`Сменить (${cost})`;
-}
-nickInput.oninput=()=>{nickInput.value=nickInput.value.replace(/\s+/g,"_").replace(/[^a-zA-Zа-яА-ЯёЁ0-9_-]/g,"");};
-saveNickBtn.onclick=()=>{
-const v=nickInput.value.trim();if(!v)return alert("Введи ник!");
-if(badWords.some(w=>v.toLowerCase().includes(w)))return alert("Мат запрещён!");
-const cost=getNickCost();if(saveData.coins<cost)return alert("Не хватает монет!");if(v===saveData.nick)return;
-saveData.coins-=cost;saveData.nick=v;saveData.nickChanges++;saveGame();updateNickUI();
-};
-document.getElementById("genNickBtn").onclick=()=>{const s=["Ryuzaki_892","Cheer_Light","Тетрадь_Рюка","Рем_Ремчик","Юный_гений","Таблицы_Киры","13_дней","L_Lawliet"];nickInput.value=s[Math.floor(Math.random()*s.length)];};
-
-function setupGroup(id,k){const g=document.getElementById(id);g.querySelectorAll("button").forEach(b=>b.onclick=()=>{g.querySelectorAll("button").forEach(x=>x.classList.remove("active"));b.classList.add("active");settings[k]=b.dataset.val;});}
-setupGroup("diffGroup","difficulty");setupGroup("scoreGroup","targetScore");setupGroup("weatherGroup","weather");
-function updateCoinsUI(){document.getElementById("menuCoins").textContent=`Баланс: ${saveData.coins} монет (руб.)`;document.getElementById("shopCoins").textContent=`Баланс: ${saveData.coins} монет (руб.)`;}
-
-const shopData={
-abilities:[{id:"ability100",name:"⚡ Способность 100% (1 раз)",desc:"Заполняет всю твою площадку ракетками. Нажми «Ударить» — мяч 100%, отобьётся!",price:100}],
-skinsL:[{id:"default",name:"Обычный L",price:0},{id:"cap",name:"L в кепке",price:30},{id:"sweets",name:"L со сладостями",price:100},{id:"tea",name:"L облился чаем",price:500}],
-skinsLight:[{id:"default",name:"Школьный Лайт",price:0},{id:"note",name:"Лайт с Тетрадью",price:30},{id:"ryuk",name:"Лайт и Рюк",price:100},{id:"blood",name:"Финальный Лайт",price:1000}]
-};
-document.getElementById("openShopBtn").onclick=()=>{document.getElementById("shopModal").style.display="flex";renderShopTab("abilities");};
-window.renderShopTab=tab=>{
-const c=document.getElementById("shopItemsContainer");c.innerHTML="";
-shopData[tab].forEach(it=>{
-const d=document.createElement("div");d.className="list-card";
-if(tab==="abilities"){d.innerHTML=`<div style="flex:1;padding-right:6px;"><b style="color:#e3b341;">${it.name}</b><div style="font-size:10px;color:#8b949e;">${it.desc}</div><div style="font-size:11px;color:#3fb950;">В наличии: ${saveData.ability100Count} шт.</div></div><button class="btn primary" onclick="buyAbility100()">${it.price} руб.</button>`;}
-else{
-const isL=tab==="skinsL",ow=(isL?saveData.ownedSkinsL:saveData.ownedSkinsLight).includes(it.id),eq=(isL?saveData.equippedSkinL:saveData.equippedSkinLight)===it.id;
-d.innerHTML=`<div>${it.name}</div>`+(eq?'<button class="btn" disabled>Надето</button>':ow?`<button class="btn primary" onclick="equipSkin('${tab}','${it.id}')">Надеть</button>`:`<button class="btn" onclick="buySkin('${tab}','${it.id}',${it.price})">${it.price} мон.</button>`);
-}
-c.appendChild(d);
-});
-};
-window.buyAbility100=()=>{if(saveData.coins<100)return alert("Нужно 100 руб.!");saveData.coins-=100;saveData.ability100Count++;saveGame();renderShopTab("abilities");};
-window.buySkin=(t,id,p)=>{if(saveData.coins<p)return alert("Не хватает монет!");saveData.coins-=p;if(t==="skinsL"){saveData.ownedSkinsL.push(id);saveData.equippedSkinL=id;}else{saveData.ownedSkinsLight.push(id);saveData.equippedSkinLight=id;}saveGame();updateCharacterAppearances();renderShopTab(t);};
-window.equipSkin=(t,id)=>{if(t==="skinsL")saveData.equippedSkinL=id;else saveData.equippedSkinLight=id;saveGame();updateCharacterAppearances();renderShopTab(t);};
-
-let cacheList=[];
-document.getElementById("openLeaderBtn").onclick=()=>{
-cacheList=[{name:saveData.nick||"Вы",wins:saveData.wins,totalPoints:saveData.totalPoints,role:"Ваш профиль",me:true},...defaultBots].sort((a,b)=>b.wins-a.wins);
-document.getElementById("leaderList").innerHTML=cacheList.map((p,i)=>`<div class="list-card" style="cursor:pointer;${p.me?'border-color:#3fb950;':''}" onclick="openEnt(${i})"><div><b>#${i+1} ${p.name}</b><div style="font-size:10px;color:#8b949e;">Очков всего: ${p.totalPoints}</div></div><div style="text-align:right;color:#e3b341;">Побед: ${p.wins}<div style="font-size:10px;color:#58a6ff;">[Профиль]</div></div></div>`).join("");
-document.getElementById("leaderModal").style.display="flex";
-};
-window.openEnt=i=>{const p=cacheList[i];if(p)openProfileModal(p.name,p.role,p.wins,p.totalPoints,p.skin?`Скин: ${p.skin}`:"");};
-window.closeModals=()=>{["profileModal","friendsModal","shopModal","leaderModal"].forEach(id=>document.getElementById(id).style.display="none");};
-
-const canvas=document.getElementById("gameCanvas"),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setSize(window.innerWidth,window.innerHeight);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
-const camera=new THREE.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.1,1000);
-const ambientLight=new THREE.AmbientLight(0xffffff,0.7);scene.add(ambientLight);
-const dirLight=new THREE.DirectionalLight(0xffffff,0.8);dirLight.position.set(12,28,16);scene.add(dirLight);
-
-const cw=12,cl=24;
-const outerGround=new THREE.Mesh(new THREE.PlaneGeometry(60,80),new THREE.MeshStandardMaterial({color:0x2e7d32,roughness:0.85}));
-outerGround.rotation.x=-Math.PI/2;outerGround.position.y=-0.02;scene.add(outerGround);
-const courtSurface=new THREE.Mesh(new THREE.PlaneGeometry(cw,cl),new THREE.MeshStandardMaterial({color:0x1e6091,roughness:0.65}));
-courtSurface.rotation.x=-Math.PI/2;scene.add(courtSurface);
-
-const lineMat=new THREE.MeshBasicMaterial({color:0xffffff});
-[[0.16,cl,-cw/2,0],[0.16,cl,cw/2,0],[cw,0.16,0,cl/2],[cw,0.16,0,-cl/2],[0.1,cl,0,0]].forEach(a=>{
-const m=new THREE.Mesh(new THREE.PlaneGeometry(a[0],a[1]),lineMat);m.rotation.x=-Math.PI/2;m.position.set(a[2],0.01,a[3]);scene.add(m);
-});
-
-const net=new THREE.Mesh(new THREE.BoxGeometry(cw+0.8,1.05,0.06),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0.65}));
-net.position.set(0,0.52,0);scene.add(net);
-const postGeo=new THREE.CylinderGeometry(0.1,0.1,1.15,16),postMat=new THREE.MeshStandardMaterial({color:0x222222});
-const pL=new THREE.Mesh(postGeo,postMat);pL.position.set(-cw/2-0.4,0.57,0);
-const pR=new THREE.Mesh(postGeo,postMat);pR.position.set(cw/2+0.4,0.57,0);
-scene.add(pL,pR);
-
-function makeSmoothChar(shirtHex,pantsHex,hairHex){
-const g=new THREE.Group();
-const skinMat=new THREE.MeshStandardMaterial({color:0xf5cba7,roughness:0.5});
-const shirtMat=new THREE.MeshStandardMaterial({color:shirtHex,roughness:0.6});
-const pantsMat=new THREE.MeshStandardMaterial({color:pantsHex,roughness:0.7});
-const hairMat=new THREE.MeshStandardMaterial({color:hairHex,roughness:0.8});
-
-const head=new THREE.Mesh(new THREE.SphereGeometry(0.36,20,20),skinMat);head.position.y=2.15;
-const hair=new THREE.Mesh(new THREE.SphereGeometry(0.38,20,20,0,Math.PI*2,0,Math.PI*0.58),hairMat);hair.position.y=2.18;
-const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.25,0.95,18),shirtMat);torso.position.y=1.35;
-const legL=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.09,0.85,14),pantsMat);legL.position.set(-0.14,0.42,0);
-const legR=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.09,0.85,14),pantsMat);legR.position.set(0.14,0.42,0);
-
-const armGroup=new THREE.Group();armGroup.position.set(0.38,1.7,0);
-const arm=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.07,0.65,12),skinMat);arm.position.y=-0.3;
-const handle=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.35,10),new THREE.MeshStandardMaterial({color:0x333333}));handle.position.set(0,-0.6,-0.15);handle.rotation.x=Math.PI/3;
-const rim=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.035,12,24),new THREE.MeshStandardMaterial({color:0xd32f2f}));rim.position.set(0,-0.6,-0.45);rim.scale.set(0.85,1.15,1);
-const strings=new THREE.Mesh(new THREE.CircleGeometry(0.3,20),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.45,side:THREE.DoubleSide}));strings.position.set(0,-0.6,-0.45);strings.scale.set(0.85,1.15,1);
-armGroup.add(arm,handle,rim,strings);
-
-g.add(head,hair,torso,legL,legR,armGroup);
-g.userData={torso,armGroup};
-return g;
-}
-
-const playerL=makeSmoothChar(0xf0f4f8,0x3b5998,0x111111);playerL.position.set(0,0,10.5);scene.add(playerL);
-const botLight=makeSmoothChar(0xd7ccc8,0x263238,0x5d4037);botLight.position.set(0,0,-10.5);scene.add(botLight);
-
-function updateCharacterAppearances(){
-const lc={default:0xf0f4f8,cap:0x2e7d32,sweets:0xf48fb1,tea:0x795548};
-playerL.userData.torso.material.color.setHex(lc[saveData.equippedSkinL]||0xf0f4f8);
-const ltc={default:0xd7ccc8,note:0x212121,ryuk:0x4a148c,blood:0xb71c1c};
-botLight.userData.torso.material.color.setHex(ltc[saveData.equippedSkinLight]||0xd7ccc8);
-}
-updateCharacterAppearances();
-
-const ball=new THREE.Mesh(new THREE.SphereGeometry(0.22,20,20),new THREE.MeshStandardMaterial({color:0xccff00,roughness:0.4}));scene.add(ball);
-const targetCircle=new THREE.Mesh(new THREE.RingGeometry(0.65,0.9,32),new THREE.MeshBasicMaterial({color:0xffeb3b,side:THREE.DoubleSide}));
-targetCircle.rotation.x=-Math.PI/2;targetCircle.position.y=0.03;targetCircle.visible=false;scene.add(targetCircle);
-
-const superRackets=new THREE.Group();superRackets.visible=false;
-const rm=new THREE.MeshStandardMaterial({color:0xffd700,metalness:0.5,roughness:0.3}),rg=new THREE.CylinderGeometry(0.45,0.45,0.08,20);
-for(let x=-5.2;x<=5.2;x+=1.15)for(let z=1.2;z<=11.2;z+=1.15){const r=new THREE.Mesh(rg,rm);r.position.set(x,0.15,z);superRackets.add(r);}
-scene.add(superRackets);
-
-let gameState="menu",scoreL=0,scoreLight=0,camMode=0,ab100=false,ballVel=new THREE.Vector3(),lastHitter="bot";
-function showDialog(t){const b=document.getElementById("dialogBox");b.textContent=t;b.style.display="block";clearTimeout(b.tm);b.tm=setTimeout(()=>b.style.display="none",2300);}
-function updateAbBtn(){
-const b=document.getElementById("useAbility100Btn");
-if(saveData.ability100Count>0&&!ab100){b.style.display="block";b.disabled=false;b.textContent=`⚡ 100% (${saveData.ability100Count})`;}
-else if(ab100){b.style.display="block";b.textContent="⚡ АКТИВНО!";b.disabled=true;}
-else b.style.display="none";
-}
-document.getElementById("useAbility100Btn").onclick=()=>{
-if(saveData.ability100Count<=0||ab100)return;
-saveData.ability100Count--;saveGame();ab100=true;superRackets.visible=true;updateAbBtn();
-showDialog("L: Площадка в ракетках! Жми УДАРИТЬ!");
-};
-
-function toPlayer(){
-lastHitter="bot";const cfg=diffConfigs[settings.difficulty];
-ball.position.set(botLight.position.x,1.4,botLight.position.z+0.5);
-const tx=(Math.random()-0.5)*(cw-2.2),tz=8.5+Math.random()*2.5,t=(tz-ball.position.z)/cfg.ballSpeed;
-ballVel.set((tx-ball.position.x)/t,(0.5*22*t)-(ball.position.y/t),cfg.ballSpeed);
-if(cfg.showCircle){targetCircle.position.set(tx,0.03,tz);targetCircle.visible=true;}else targetCircle.visible=false;
-}
-function toBot(lob){
-lastHitter="player";targetCircle.visible=false;const cfg=diffConfigs[settings.difficulty];
-const sp=lob?cfg.ballSpeed*0.85:cfg.ballSpeed*1.1,dx=(Math.random()-0.5)*(cw-2.0),t=Math.abs(-9.5-ball.position.z)/sp;
-ballVel.set((dx-ball.position.x)/t,(0.5*(lob?16:22)*t)+(lob?4:0),-sp);
-}
-function attemptHit(lob){
-if(gameState!=="playing")return;
-if(ab100&&lastHitter==="bot"&&ball.position.z>0){ab100=false;superRackets.visible=false;updateAbBtn();toBot(lob);showDialog("L: Способность 100% сработала!");return;}
-if(lastHitter==="bot"&&Math.abs(playerL.position.x-ball.position.x)<2.2&&Math.abs(playerL.position.z-ball.position.z)<3.2){
-playerL.userData.armGroup.rotation.x=-1.4;setTimeout(()=>playerL.userData.armGroup.rotation.x=0,200);toBot(lob);
-}
-}
-document.getElementById("btnHit").onpointerdown=e=>{e.preventDefault();attemptHit(false);};
-document.getElementById("btnLob").onpointerdown=e=>{e.preventDefault();attemptHit(true);};
-
-startBtn.onclick=()=>{
-document.getElementById("mainMenu").style.display="none";document.getElementById("gameHud").style.display="block";document.getElementById("endScreen").style.display="none";
-if(settings.weather==="night"){scene.background=new THREE.Color(0x0b0e17);ambientLight.intensity=0.4;}
-else if(settings.weather==="rain"){scene.background=new THREE.Color(0x546e7a);ambientLight.intensity=0.55;}
-else{scene.background=new THREE.Color(0x87ceeb);ambientLight.intensity=0.75;}
-scoreL=0;scoreLight=0;ab100=false;superRackets.visible=false;updateAbBtn();
-document.getElementById("diffBadge").textContent=`Сложность: ${diffConfigs[settings.difficulty].name} (до ${settings.targetScore})`;
-updateScore();playerL.position.x=0;botLight.position.x=0;gameState="playing";toPlayer();
-};
-function updateScore(){document.getElementById("scoreText").textContent=`${saveData.nick}: ${scoreL} — ${scoreLight} :Лайт`;}
-function handlePoint(w){
-if(w==="player"){scoreL++;saveData.totalPoints++;saveGame();showDialog("Лайт: Чёрт! Он просчитал удар!");}
-else{scoreLight++;defaultBots[0].totalPoints++;showDialog("Лайт: Ха-ха! Я — бог нового мира!");}
-updateScore();const tgt=parseInt(settings.targetScore);
-if(scoreL>=tgt||scoreLight>=tgt)endMatch(scoreL>=tgt);else toPlayer();
-}
-function endMatch(won){
-gameState="ended";targetCircle.visible=false;superRackets.visible=false;
-document.getElementById("gameHud").style.display="none";document.getElementById("endScreen").style.display="flex";
-const t=document.getElementById("endTitle"),q=document.getElementById("endQuote"),r=document.getElementById("endReward");
-if(won){
-saveData.wins++;const rw={"20":40,"50":50,"100":60,"500":100,"1000":100},pr=rw[settings.targetScore]||40;
-saveData.coins+=pr;saveGame();t.textContent="ПОБЕДА L!";t.style.color="#3fb950";
-q.textContent="«Я люблю сладкое... Правосудие восторжествовало»";r.textContent=`+${pr} монет! (Очков всего: ${saveData.totalPoints})`;
-}else{
-defaultBots[0].wins++;t.textContent="ПОРАЖЕНИЕ...";t.style.color="#f85149";
-q.textContent="«Это то, чего я боялся... Ты победил, Кира»";r.textContent="Победы не сброшены. Попробуй снова!";
-}
-}
-document.getElementById("backToMenuBtn").onclick=()=>{document.getElementById("endScreen").style.display="none";document.getElementById("mainMenu").style.display="flex";gameState="menu";};
-document.getElementById("exitMatchBtn").onclick=()=>{gameState="menu";targetCircle.visible=false;superRackets.visible=false;document.getElementById("gameHud").style.display="none";document.getElementById("mainMenu").style.display="flex";};
-document.getElementById("camBtn").onclick=()=>{camMode=(camMode+1)%3;document.getElementById("camBtn").textContent=`Камера: ${["3-е","Сверху","1-е"][camMode]}`;};
-
-let lastT=performance.now();
-function animate(now){
-requestAnimationFrame(animate);const dt=Math.min((now-lastT)/1000,0.05);lastT=now;
-if(gameState==="menu"){const t=now*0.0006;camera.position.set(Math.sin(t)*5,3.2,10.5+Math.cos(t)*5);camera.lookAt(playerL.position.x,1.5,playerL.position.z);renderer.render(scene,camera);return;}
-if(gameState==="playing"){
-const lim=cw/2-0.6,dir=(keys.right?1:0)-(keys.left?1:0);
-playerL.position.x=Math.max(-lim,Math.min(lim,playerL.position.x+dir*13.5*dt));
-ball.position.addScaledVector(ballVel,dt);ballVel.y-=22*dt;
-if(ball.position.y<0.22&&ballVel.y<0){ball.position.y=0.22;ballVel.y=-ballVel.y*0.65;}
-const cfg=diffConfigs[settings.difficulty];
-if(lastHitter==="player"){
-const tx=ball.position.x+Math.sin(now*0.005)*cfg.aiError,dx=tx-botLight.position.x;
-if(Math.abs(dx)>0.1)botLight.position.x+=Math.sign(dx)*Math.min(Math.abs(dx),cfg.aiSpeed*dt);
-botLight.position.x=Math.max(-lim,Math.min(lim,botLight.position.x));
-if(ball.position.z<=-9.2&&Math.abs(botLight.position.x-ball.position.x)<1.8)toPlayer();
-else if(ball.position.z<-12.5)handlePoint("player");
-}else if(ball.position.z>12.5)handlePoint("bot");
-if(camMode===0){camera.position.set(playerL.position.x*0.5,5.5,16.5);camera.lookAt(0,1.0,0);}
-else if(camMode===1){camera.position.set(0,18,12);camera.lookAt(0,0,0);}
-else{camera.position.set(playerL.position.x,2.3,playerL.position.z-0.3);camera.lookAt(ball.position.x,ball.position.y,ball.position.z);}
-}
-renderer.render(scene,camera);
-}
-window.onresize=()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);};
-updateCoinsUI();updateNickUI();updateAuthMenuUI();animate(performance.now());
-}
+applyVisualEquipment();
+applyWeatherAndSnow();
+toggleSantaHats();
+setCrouchPose(true);
+checkTutorialOnLaunch();
+animate();
 </script>
 </body>
 </html>
